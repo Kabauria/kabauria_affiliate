@@ -313,7 +313,7 @@ input::placeholder,textarea::placeholder{color:#8f8466}
 .vtab .tbadge{display:none;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#17130c;color:#fff;font-size:11px;font-weight:800}
 .vtab.on .tbadge{background:#fff;color:#6e500a}
 .vpanel{display:none}.vpanel.on{display:block}
-.vgrid,.vpanel .vgrid{display:grid!important;grid-template-columns:none!important;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:calc((100% - 16px)/3);gap:8px;max-height:none!important;max-width:none!important;overflow-x:auto;overflow-y:hidden;padding:2px 0 8px;margin-top:8px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#a98324 transparent}
+.vgrid,.vpanel .vgrid{display:grid!important;grid-template-columns:none!important;grid-template-rows:auto;grid-auto-flow:column;touch-action:pan-x pan-y;grid-auto-columns:calc((100% - 16px)/3);gap:8px;max-height:none!important;max-width:none!important;overflow-x:auto;overflow-y:hidden;padding:2px 0 8px;margin-top:8px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#a98324 transparent}
 .vgrid::-webkit-scrollbar{height:5px;width:auto}.vgrid::-webkit-scrollbar-thumb{background:#a98324;border-radius:5px}
 .vgrid>.rowline{scroll-snap-align:start}
 .vhint{font-size:11px;color:#6e500a;text-align:right;margin-top:-2px}
