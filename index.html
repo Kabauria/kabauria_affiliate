@@ -394,6 +394,7 @@ input::placeholder,textarea::placeholder{color:#8f8466}
 .lrow{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center;padding:12px 0;border-bottom:1px dashed #d3bd7c}.lrow:last-child{border-bottom:0}.llabel{font-size:13px;font-weight:700;letter-spacing:.6px;color:#8a6812}.lval{display:flex;align-items:center;justify-content:flex-end;gap:12px;text-align:right}.lval img{width:64px;height:64px;object-fit:cover;border-radius:12px;border:2px solid #e3d4a0;cursor:zoom-in;flex:0 0 auto}.lname{font-weight:700;font-size:16px}.lvar{color:#7a6320;font-size:14px;margin-top:2px}
 #cartBadge{display:none;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#17130c;color:#fff;font-size:11px;font-weight:800;margin-left:6px}.cartbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:15;max-width:calc(100% - 24px);padding:12px 20px;border-radius:999px;background:linear-gradient(135deg,#a98324,#8a6812 55%,#6e500a);color:#fff;font-weight:700;font-size:14px;box-shadow:0 8px 22px rgba(60,40,0,.4);border:1px solid #6e500a;white-space:nowrap}.cartbar.hidden{display:none}.lstep{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}.lstep button{min-width:34px;min-height:30px;padding:2px 10px}
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.rev-wrap{margin-top:24px}.rev-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.rev-head h3{margin:0}.rev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:12px}.rev-card{border:1px solid #d3bd7c;border-radius:14px;background:#fffaf0;overflow:hidden}.rev-card img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;cursor:zoom-in}.rev-card .rb{padding:12px}.rev-card b{display:block}.rev-card p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.rev-card small{color:#8a7a4a}#revBadge:not(:empty){display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:#b3261e;color:#fff;font-size:11px;font-weight:800}.rev-adm{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:12px 0;border-bottom:1px dashed #d3bd7c}.rev-adm img{width:84px;height:84px;object-fit:cover;border-radius:10px;cursor:zoom-in}.rev-adm .ph{width:84px;height:84px;border-radius:10px;background:#f3ead0;display:grid;place-items:center;font-size:11px;color:#8a7a4a}
 </style>
 </head>
 <body>
@@ -413,6 +414,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <div class="toolbar"><input id="search" placeholder="Cari produk..."><select id="catFilter"><option value="">Semua kategori</option></select><select id="sort"><option value="new">Terbaru</option><option value="low">Harga terendah</option><option value="high">Harga tertinggi</option></select></div>
   <div id="catalogGrid" class="grid"></div><div id="catalogEmpty" class="empty hidden">Belum ada produk. Admin dapat menambahkan produk melalui dashboard admin.</div>
  <div class="join-aff" id="joinAff"><div><b>Mau cuan tanpa stok barang? Jadi affiliate KABAURIA!</b><p>Syarat: beli minimal 1 pcs. Setiap penjualan lewat link kamu untung <b>Rp10.000/pcs</b>, tanpa modal stok.</p><div class="join-flow"><span>1. Posting</span><i>→</i><span>2. Beli</span><i>→</i><span>3. Cuan</span></div></div><a id="joinAffWa" class="join-btn" href="#" target="_blank" rel="noopener">Daftar jadi affiliate via WhatsApp</a></div>
+ <div id="reviewsBox"></div>
  </div>
 </section>
 <section id="view-affiliate" class="hidden">
@@ -425,7 +427,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
  <div class="panel">
   <div class="panel-head"><div><h2>Dashboard Admin</h2><div class="muted">Pengelolaan produk, affiliate, pesanan, komisi, dan pengaturan.</div></div><span id="adminHead"></span></div>
   <div class="tabs" id="adminTabs">
-   <button class="active" data-adminview="overview">Ringkasan</button><button data-adminview="products">Produk & stok</button><button data-adminview="affiliates">Affiliate</button><button data-adminview="orders">Pesanan</button><button data-adminview="commissions">Komisi & pembayaran</button><button data-adminview="payments">Pembayaran</button><button data-adminview="saleslink">Link penjualan</button><button data-adminview="settings">Pengaturan</button>
+   <button class="active" data-adminview="overview">Ringkasan</button><button data-adminview="products">Produk & stok</button><button data-adminview="affiliates">Affiliate</button><button data-adminview="orders">Pesanan</button><button data-adminview="commissions">Komisi & pembayaran</button><button data-adminview="payments">Pembayaran</button><button data-adminview="saleslink">Link penjualan</button><button data-adminview="settings">Pengaturan</button><button data-adminview="reviews">Ulasan<span id="revBadge"></span></button>
   </div>
   <div id="adminContent"></div>
  </div>
@@ -433,6 +435,17 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 </main>
 <footer class="footer">KABAURIA Kaos Tambang · Dari Tanah Papua<br>📍 Lokasi: Jln. Hasanuddin, Timika · <a class="loclink" href="https://maps.app.goo.gl/JpkMcm1rwyf8yPno6" target="_blank" rel="noopener">Buka di Google Maps</a><br>Hubungi admin via WhatsApp / No. HP: <a id="footWa" href="https://wa.me/6282394830290" target="_blank" rel="noopener" style="font-weight:800;color:inherit">0823-9483-0290</a></footer>
 
+<div class="overlay" id="reviewModal"><div class="modal"><div class="modal-head"><h2>Tulis ulasan</h2><button class="close" data-close="reviewModal">Tutup ✕</button></div>
+ <form id="reviewForm"><div class="notice" style="margin-bottom:10px">Ceritakan pengalaman Anda berbelanja di KABAURIA. Ulasan tampil setelah disetujui admin.</div>
+ <div class="field"><label>Nama *</label><input id="rvName" maxlength="60" autocomplete="name" placeholder="Nama Anda"></div>
+ <div class="field"><label>Ulasan</label><textarea id="rvBody" rows="4" maxlength="600" placeholder="Tulis ulasan Anda..."></textarea></div>
+ <div class="field"><label>Foto (opsional)</label><input id="rvPhoto" type="file" accept="image/*"><div id="rvPrev" class="pimglist"></div></div>
+ <div class="actions"><button type="submit" id="rvSubmit">Kirim ulasan</button></div><div id="rvStatus" class="status"></div></form></div></div>
+<div class="overlay" id="reviewEditModal"><div class="modal"><div class="modal-head"><h2>Edit ulasan</h2><button class="close" data-close="reviewEditModal">Tutup ✕</button></div>
+ <form id="reviewEditForm"><input type="hidden" id="reId"><div class="field"><label>Nama *</label><input id="reName" maxlength="60"></div>
+ <div class="field"><label>Ulasan</label><textarea id="reBody" rows="5" maxlength="600"></textarea></div>
+ <div class="field"><label>Foto</label><div id="rePrev" class="pimglist"></div><input id="rePhoto" type="file" accept="image/*"><label class="payopt" style="margin-top:6px"><input type="checkbox" id="reDelPhoto"> Hapus foto ini</label></div>
+ <div class="actions"><button type="submit" id="reSave">Simpan perubahan</button></div><div id="reStatus" class="status"></div></form></div></div>
 <div class="overlay" id="assetModal"><div class="modal"><div class="modal-head"><h2 id="assetTitle">Stok gambar</h2><button class="close" data-close="assetModal">Tutup ✕</button></div><div class="notice" style="margin-bottom:12px"><b>Stok gambar untuk affiliate.</b> Simpan gambar di bawah, lalu unggah di media sosial Anda (Instagram, TikTok, Facebook, status WhatsApp) bersama link referral Anda. Tombol <b>Unduh</b> menyimpan gambar dengan resolusi asli, tanpa dikecilkan.</div><div id="assetBody"></div></div></div>
 <div class="overlay" id="productModal"><div class="modal"><div class="modal-head"><h2 id="productModalTitle">Tambah produk</h2><button class="close" data-close="productModal">Tutup ✕</button></div>
 <form id="productForm"><input type="hidden" id="productId"><div class="form-grid">
