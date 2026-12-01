@@ -548,8 +548,17 @@ function renderBanner(){
  $('hbDots').innerHTML='';box.style.aspectRatio='16/7';
  if(ub.length<2)return;
  const dots=()=>{};
- const sl=()=>tr.children;bnTimer=setInterval(()=>{if(document.hidden)return;const prev=sl()[bnIdx];bnIdx++;const cur=sl()[bnIdx];[...sl()].forEach(x=>x.classList.remove('zin','zout'));if(prev)prev.classList.add('zout');if(cur)cur.classList.add('zin');void tr.offsetWidth;tr.style.transition='transform 1s cubic-bezier(.65,0,.35,1)';void tr.offsetWidth;tr.style.transform=`translateX(-${bnIdx*100}%)`;dots();
-  if(bnIdx===ub.length){setTimeout(()=>{tr.style.transition='none';[...sl()].forEach(x=>x.classList.remove('zin','zout'));bnIdx=0;tr.style.transform='translateX(0)';void tr.offsetWidth;dots()},1050)}},3000);
+ const sl=()=>[...tr.children];
+ sl().forEach(x=>{x.style.cssText='flex:0 0 100%;height:100%;overflow:hidden';x.firstChild.style.cssText='width:100%;height:100%;object-fit:cover;object-position:center;display:block;transform-origin:center'});
+ tr.style.cssText='display:flex;height:100%;transition:none;transform:translateX(0)';
+ const zoom=(el,from,to,ms)=>{try{el.animate([{transform:`scale(${from})`},{transform:`scale(${to})`}],{duration:ms,easing:'ease-out',fill:'forwards'})}catch(_){}};
+ zoom(sl()[0].firstChild,1,1.1,4000);
+ bnTimer=setInterval(()=>{if(document.hidden)return;const S=sl(),prev=S[bnIdx];bnIdx++;const cur=S[bnIdx];
+  const from=-(bnIdx-1)*100,to=-bnIdx*100;
+  try{tr.animate([{transform:`translateX(${from}%)`},{transform:`translateX(${to}%)`}],{duration:1000,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'})}catch(_){}
+  tr.style.transform=`translateX(${to}%)`;
+  if(prev)zoom(prev.firstChild,1.1,1.0,1000);if(cur)zoom(cur.firstChild,1.0,1.1,4000);
+  if(bnIdx===ub.length){setTimeout(()=>{tr.getAnimations().forEach(x=>x.cancel());bnIdx=0;tr.style.transform='translateX(0)';S.forEach(x=>x.firstChild.getAnimations().forEach(y=>y.cancel()));zoom(S[0].firstChild,1,1.1,4000)},1050)}},3000);
 }
 document.addEventListener('click',e=>{const a=e.target.closest('#openCart2,#openTrack2');if(!a)return;e.preventDefault();const t=a.id==='openCart2'?$('openCart'):$('openTrack');if(t)t.click()});
 function bannerEditor(){
