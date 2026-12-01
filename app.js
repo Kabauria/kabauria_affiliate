@@ -55,8 +55,10 @@ async function loadAll(){
  if(session.admin){q.push(sb.from('settings').select('*').eq('id',1).single(),sb.from('affiliates').select('*').order('created_at',{ascending:false}),sb.from('orders').select('*, order_items(*)').order('created_at',{ascending:false}),sb.from('commissions').select('*').order('created_at',{ascending:false}),sb.from('payouts').select('*').order('created_at',{ascending:false}),sb.from('audit_log').select('*').order('created_at',{ascending:false}).limit(100))}
  else if(session.aff){q.push(sb.from('affiliates').select('*').eq('id',session.aff),sb.from('affiliate_orders').select('*').order('created_at',{ascending:false}),sb.from('commissions').select('*').order('created_at',{ascending:false}),sb.from('payouts').select('*').order('created_at',{ascending:false}))}
  const assetQ=(session.admin||session.aff)?sb.from('product_assets').select('*').order('sort_order',{ascending:true}):Promise.resolve({data:[]});
+ const banQ=sb.rpc('get_banners');
  const revQ=sb.from('reviews').select('*').order('created_at',{ascending:false}).limit(200);
  const r=await Promise.all(q);const bad=r.find(x=>x.error);if(bad)throw bad.error;
+ try{const br=await banQ;db.banners=(!br.error&&Array.isArray(br.data))?br.data.filter(Boolean).slice(0,5):[]}catch(_){db.banners=[]}
  try{const rr=await revQ;db.reviews=rr.error?[]:(rr.data||[])}catch(_){db.reviews=[]}
  try{const ar=await assetQ;db.assets=ar.error?[]:(ar.data||[]);db.assetsErr=ar.error?ar.error.message:''}catch(_){db.assets=[];db.assetsErr='x'}
  db.products=(r[0].data||[]).map(mapProduct);
@@ -149,7 +151,7 @@ const affLoginLink=()=>baseUrl()+'?page=affiliate';
 
 /* ---------- Katalog & pemesanan ---------- */
 function renderCatalog(){
- cartPrune();updateCartUi();try{renderReviews()}catch(_){}
+ cartPrune();updateCartUi();try{renderReviews()}catch(_){}try{renderBanner()}catch(_){}
  const term=$('search').value.trim().toLowerCase(),cat=$('catFilter').value,sort=$('sort').value;
  const cats=[...new Set(db.products.map(p=>p.category))].sort();const old=$('catFilter').value;
  $('catFilter').innerHTML='<option value="">Semua kategori</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');if(cats.includes(old))$('catFilter').value=old;
@@ -170,7 +172,7 @@ function cartPrune(){if(!db.products.length)return;const stockOf={};db.products.
 let orderUpd=()=>{};
 function renderCartList(){const box=$('oList');if(!box)return;const L=cartLines();box.innerHTML=L.length?L.map((r,k)=>{const im=r.x.image||productImg(r.p);return `<div class="lrow"><div class="llabel">${k===0?'PRODUK':''}</div><div class="lval">${im?`<img data-zoom="${esc(im)}" src="${esc(im)}" alt="" title="Klik untuk memperbesar">`:''}<div class="ltxt"><div class="lname">${esc(r.p.name)}</div><div class="lvar">${esc([r.x.group,r.x.type,r.x.color,r.x.size].filter(Boolean).join(' / '))} × ${r.q}</div><div class="lstep"><button type="button" class="secondary" data-lv="${r.x.id}" data-d="-1" aria-label="Kurangi">−</button><button type="button" class="secondary" data-lv="${r.x.id}" data-d="1" aria-label="Tambah" ${r.q>=r.x.stock?'disabled':''}>+</button></div></div></div></div>`}).join(''):'<div class="empty">Belum ada produk yang ditambahkan. Pilih produk di katalog, lalu tekan +.</div>';
  box.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{const id=b.dataset.lv;const r=cartLines().find(z=>z.x.id===id);if(!r)return;const q=Math.max(0,Math.min(r.x.stock,r.q+Number(b.dataset.d)));if(q>0)cart[id]=q;else delete cart[id];saveCart();orderUpd()})}
-function updateCartUi(){const T=cartTotals();const hb=$('cartBadge');if(hb){hb.textContent=T.n;hb.style.display=T.n?'inline-grid':'none'}const bar=$('cartBar');if(bar){bar.classList.toggle('hidden',!(T.n>0&&activeView==='catalog'));bar.innerHTML='🧾 Total pesanan · '+T.n+' pcs · <b>'+money(T.sum)+'</b>'}}
+function updateCartUi(){const T=cartTotals();const hb2=$('cartBadge2');if(hb2){hb2.textContent=T.n;hb2.style.display=T.n?'inline-grid':'none'}const hb=$('cartBadge');if(hb){hb.textContent=T.n;hb.style.display=T.n?'inline-grid':'none'}const bar=$('cartBar');if(bar){bar.classList.toggle('hidden',!(T.n>0&&activeView==='catalog'));bar.innerHTML='🧾 Total pesanan · '+T.n+' pcs · <b>'+money(T.sum)+'</b>'}}
 function openOrder(productId){const p=productId?getProduct(productId):null;if(productId&&!p)return;if(p&&!p.variants.some(v=>v.stock>0)){alert('Stok habis.');return}
  orderContext={productId:productId||null,qty:p?p.variants.map(x=>cart[x.id]||0):[]};$('oProductId').value=productId||'';
  const pickHtml=p?`${galleryHtml(p)}<div class="ohead"><strong>${esc(p.name)}</strong><div class="oprice">${money(p.price)} <span class="muted">/ pcs</span></div></div><div class="omode"><button type="button" class="on" data-omode="pick">Pilih variasi</button><button type="button" data-omode="list">Total pesanan<span class="tbadge" id="listBadge"></span></button></div><div id="oPick"><label class="muted">Pilih variasi dan jumlah (sesuai stok)</label>${vGroupsHtml(p,(x,i)=>`<div class="rowline" style="margin-top:6px">${(x.image||productImg(p))?`<img data-zoom="${esc(x.image||productImg(p))}" src="${esc(x.image||productImg(p))}" alt="" title="Klik untuk memperbesar" style="width:44px;height:44px;object-fit:cover;border-radius:8px;cursor:zoom-in">`:''}<div class="grow">${esc([x.type,x.color,x.size].filter(Boolean).join(' · '))}<br><span class="muted">${x.stock>0?'Stok '+x.stock:'Habis'}</span></div><button type="button" class="secondary" data-step="-1" data-i="${i}" ${x.stock<=0?'disabled':''}>−</button><b id="vq${i}" style="min-width:22px;text-align:center">0</b><button type="button" class="secondary" data-step="1" data-i="${i}" ${x.stock<=0?'disabled':''}>+</button></div>`)}<div class="muted" style="margin-top:8px">Ingin produk lain? Tutup jendela ini, pilih produk berikutnya. Pesanan Anda tersimpan di tab <b>Total pesanan</b>.</div></div>`
@@ -498,9 +500,10 @@ function renderSalesLinkAdmin(root){const url=baseUrl()+'?sales=admin',list=db.o
 
 /* --- Pengaturan --- */
 function renderSettingsAdmin(root){root.innerHTML=`<h3>Pengaturan komisi dan program</h3><div class="form-grid"><div class="field"><label>Komisi default</label><select id="sMode"><option value="fixed">Nominal tetap per pcs (Rp)</option><option value="percent">Persentase harga produk (%)</option></select></div><div class="field"><label>Nilai default</label><input id="sValue" type="number" min="0"></div><div class="field"><label>Masa aktif affiliate (bulan)</label><input type="number" value="6" readonly><div class="muted">Ditetapkan 6 bulan.</div></div><div class="field full"><label>Catatan aturan atribusi</label><input value="Sesi browser saja; tidak berlaku lintas sesi" readonly></div><div class="field full"><button id="saveSettings">Simpan pengaturan</button> <span id="settingsStatus" class="status"></span></div></div><div class="notice" style="margin-top:16px">Komisi per affiliate diatur lewat menu Affiliate → Atur komisi. Urutan prioritas: komisi khusus affiliate → komisi produk → default. Perubahan tidak mengubah komisi pesanan lama.</div>
+ <div class="panel" style="margin-top:16px"><h3>Gambar banner beranda</h3><div class="muted">Hingga 5 gambar landscape (otomatis dipotong rasio 16:7, ukuran sama). Bergeser ke kiri tiap 3 detik. Jika kosong, tampil kotak Selamat Datang.</div><div id="bnEditor"></div><span id="bnStatus" class="status"></span></div>
  <div class="panel" style="margin-top:16px"><h3>Ganti password admin</h3><div class="form-grid"><div class="field"><label>Password baru (min. 8 karakter)</label><input id="sNewPass" type="password" autocomplete="new-password"></div></div><button id="sPassBtn" style="margin-top:10px">Ganti password</button> <span id="sPassSt" class="status"></span></div>
  <div class="panel" style="margin-top:16px"><h3>Riwayat pembayaran komisi</h3>${db.payouts.length?`<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Affiliate</th><th>Komisi bruto</th><th>Koreksi</th><th>Ditransfer</th><th>Metode</th><th>Catatan</th></tr></thead><tbody>${db.payouts.map(p=>`<tr><td>${new Date(p.date).toLocaleString('id-ID')}</td><td>${esc(getAffiliate(p.affiliateId)?.name||'Affiliate diarsipkan')}</td><td>${money(p.amount)}</td><td>${money(p.correctionDeducted)}</td><td>${money(p.netAmount)}</td><td>${esc(p.method)}</td><td>${esc(p.note||'-')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada catatan pembayaran komisi.</div>'}</div>`;
- $('sMode').value=db.settings.commissionMode;$('sValue').value=db.settings.commissionValue;
+ bannerEditor();$('sMode').value=db.settings.commissionMode;$('sValue').value=db.settings.commissionValue;
  $('saveSettings').onclick=async()=>{const {error}=await sb.from('settings').update({commission_mode:$('sMode').value,commission_value:Math.max(0,Number($('sValue').value)||0)}).eq('id',1);if(error){$('settingsStatus').style.color='var(--red)';$('settingsStatus').textContent=error.message;return}await adminLog('Pengaturan diubah','Komisi default diperbarui');await refresh();if($('settingsStatus')){$('settingsStatus').style.color='var(--green)';$('settingsStatus').textContent='Pengaturan disimpan.'}};
  $('sPassBtn').onclick=async()=>{const pw=$('sNewPass').value,st=$('sPassSt');if(pw.length<8){st.style.color='var(--red)';st.textContent='Minimal 8 karakter.';return}const {error}=await sb.auth.updateUser({password:pw});st.style.color=error?'var(--red)':'var(--green)';st.textContent=error?error.message:'Password diganti.';if(!error)$('sNewPass').value=''}
 }
@@ -531,3 +534,31 @@ init();
 (function(){const b=document.getElementById('openCart'),c=document.getElementById('cartBar');if(b)b.onclick=()=>openOrder(null);if(c)c.onclick=()=>openOrder(null)})();
 try{bindReviewForm()}catch(_){}
 try{bindReviewEdit()}catch(_){}
+
+/* ===== Banner beranda ===== */
+let bnTimer=null,bnIdx=0,bnSig='';
+function renderBanner(){
+ const ub=(db.banners||[]).filter(Boolean),box=$('heroBanner'),act=$('heroActions'),hero=$('heroText');if(!box)return;
+ const sig=ub.join('|');
+ if(!ub.length){clearInterval(bnTimer);bnTimer=null;bnSig='';box.hidden=true;act.hidden=true;if(hero)hero.style.display='';return}
+ box.hidden=false;act.hidden=false;if(hero)hero.style.display='none';
+ if(sig===bnSig&&bnTimer)return;bnSig=sig;clearInterval(bnTimer);bnIdx=0;
+ const tr=$('hbTrack');tr.style.transition='none';tr.style.transform='translateX(0)';
+ tr.innerHTML=ub.concat(ub.length>1?[ub[0]]:[]).map(u=>`<img src="${esc(u)}" alt="Banner KABAURIA" draggable="false">`).join('');
+ $('hbDots').innerHTML=ub.length>1?ub.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join(''):'';
+ if(ub.length<2)return;
+ const dots=()=>[...$('hbDots').children].forEach((d,i)=>d.classList.toggle('on',i===bnIdx%ub.length));
+ bnTimer=setInterval(()=>{if(document.hidden)return;bnIdx++;tr.style.transition='transform .6s ease';tr.style.transform=`translateX(-${bnIdx*100}%)`;dots();
+  if(bnIdx===ub.length){setTimeout(()=>{tr.style.transition='none';bnIdx=0;tr.style.transform='translateX(0)';dots()},650)}},3000);
+}
+document.addEventListener('click',e=>{const a=e.target.closest('#openCart2,#openTrack2');if(!a)return;e.preventDefault();const t=a.id==='openCart2'?$('openCart'):$('openTrack');if(t)t.click()});
+function bannerEditor(){
+ const box=$('bnEditor');if(!box)return;let list=(db.banners||[]).slice(0,5);
+ const draw=()=>{box.innerHTML=Array.from({length:5},(_,i)=>`<div class="bn-slot">${list[i]?`<img src="${esc(list[i])}">`:'<img alt="">'}<div><b>Gambar ${i+1}</b><div class="muted">${list[i]?'Terpasang':'Kosong'}</div><input type="file" accept="image/*" data-bnup="${i}"> ${list[i]?`<button type="button" class="secondary" data-bndel="${i}">Hapus</button>`:''}</div></div>`).join('')};
+ draw();const st=$('bnStatus');
+ const save=async(msg)=>{st.style.color='var(--green)';st.textContent='Menyimpan...';const {error}=await sb.rpc('admin_set_banners',{p_banners:list.filter(Boolean)});if(error){st.style.color='var(--red)';st.textContent=error.message+' (jalankan update_banners.sql)';return false}db.banners=list.filter(Boolean);try{await adminLog('Banner beranda',msg)}catch(_){}renderBanner();st.textContent=msg;return true};
+ box.onchange=async e=>{const f=e.target.closest('[data-bnup]');if(!f||!f.files[0])return;const i=+f.dataset.bnup;st.style.color='var(--green)';st.textContent='Mengunggah...';
+  try{const d=await bannerCrop(f.files[0]);const url=await uploadImage(d,'banners');const old=list[i];const nl=list.slice();nl[i]=url;list=nl.filter(Boolean);if(await save('Gambar '+(i+1)+' disimpan.')){if(old){const p=assetPathOf(old);if(p)try{await sb.storage.from('media').remove([p])}catch(_){}}}draw()}catch(err){st.style.color='var(--red)';st.textContent=err.message||'Gagal unggah'}};
+ box.onclick=async e=>{const b=e.target.closest('[data-bndel]');if(!b)return;const i=+b.dataset.bndel,old=list[i];list.splice(i,1);if(await save('Gambar dihapus.')){const p=assetPathOf(old);if(p)try{await sb.storage.from('media').remove([p])}catch(_){}}draw()};
+}
+function bannerCrop(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const W=1600,H=700,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingQuality='high';const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);res(c.toDataURL('image/jpeg',.88))};im.src=r.result};r.readAsDataURL(file)})}
