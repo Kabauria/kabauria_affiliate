@@ -500,7 +500,7 @@ function renderSalesLinkAdmin(root){const url=baseUrl()+'?sales=admin',list=db.o
 
 /* --- Pengaturan --- */
 function renderSettingsAdmin(root){root.innerHTML=`<h3>Pengaturan komisi dan program</h3><div class="form-grid"><div class="field"><label>Komisi default</label><select id="sMode"><option value="fixed">Nominal tetap per pcs (Rp)</option><option value="percent">Persentase harga produk (%)</option></select></div><div class="field"><label>Nilai default</label><input id="sValue" type="number" min="0"></div><div class="field"><label>Masa aktif affiliate (bulan)</label><input type="number" value="6" readonly><div class="muted">Ditetapkan 6 bulan.</div></div><div class="field full"><label>Catatan aturan atribusi</label><input value="Sesi browser saja; tidak berlaku lintas sesi" readonly></div><div class="field full"><button id="saveSettings">Simpan pengaturan</button> <span id="settingsStatus" class="status"></span></div></div><div class="notice" style="margin-top:16px">Komisi per affiliate diatur lewat menu Affiliate → Atur komisi. Urutan prioritas: komisi khusus affiliate → komisi produk → default. Perubahan tidak mengubah komisi pesanan lama.</div>
- <div class="panel" style="margin-top:16px"><h3>Gambar banner beranda</h3><div class="muted">Hingga 5 gambar landscape (otomatis dipotong rasio 16:7, ukuran sama). Bergeser ke kiri tiap 3 detik. Jika kosong, tampil kotak Selamat Datang.</div><div id="bnEditor"></div><span id="bnStatus" class="status"></span></div>
+ <div class="panel" style="margin-top:16px"><h3>Gambar banner beranda</h3><div class="muted">Hingga 5 gambar landscape (otomatis dipotong rasio 16:7 dari titik tengah gambar; ukuran sama semua). Bergeser ke kiri tiap 3 detik. Jika kosong, tampil kotak Selamat Datang.</div><div id="bnEditor"></div><span id="bnStatus" class="status"></span></div>
  <div class="panel" style="margin-top:16px"><h3>Ganti password admin</h3><div class="form-grid"><div class="field"><label>Password baru (min. 8 karakter)</label><input id="sNewPass" type="password" autocomplete="new-password"></div></div><button id="sPassBtn" style="margin-top:10px">Ganti password</button> <span id="sPassSt" class="status"></span></div>
  <div class="panel" style="margin-top:16px"><h3>Riwayat pembayaran komisi</h3>${db.payouts.length?`<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Affiliate</th><th>Komisi bruto</th><th>Koreksi</th><th>Ditransfer</th><th>Metode</th><th>Catatan</th></tr></thead><tbody>${db.payouts.map(p=>`<tr><td>${new Date(p.date).toLocaleString('id-ID')}</td><td>${esc(getAffiliate(p.affiliateId)?.name||'Affiliate diarsipkan')}</td><td>${money(p.amount)}</td><td>${money(p.correctionDeducted)}</td><td>${money(p.netAmount)}</td><td>${esc(p.method)}</td><td>${esc(p.note||'-')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada catatan pembayaran komisi.</div>'}</div>`;
  bannerEditor();$('sMode').value=db.settings.commissionMode;$('sValue').value=db.settings.commissionValue;
@@ -544,12 +544,12 @@ function renderBanner(){
  box.hidden=false;act.hidden=false;if(hero)hero.style.display='none';
  if(sig===bnSig&&bnTimer)return;bnSig=sig;clearInterval(bnTimer);bnIdx=0;
  const tr=$('hbTrack');tr.style.transition='none';tr.style.transform='translateX(0)';
- tr.innerHTML=ub.concat(ub.length>1?[ub[0]]:[]).map(u=>`<img src="${esc(u)}" alt="Banner KABAURIA" draggable="false">`).join('');
- $('hbDots').innerHTML=ub.length>1?ub.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join(''):'';
+ tr.innerHTML=ub.concat(ub.length>1?[ub[0]]:[]).map(u=>`<div class="hb-s"><img src="${esc(u)}" alt="Banner KABAURIA" draggable="false"></div>`).join('');
+ $('hbDots').innerHTML='';box.style.aspectRatio='16/7';
  if(ub.length<2)return;
- const dots=()=>[...$('hbDots').children].forEach((d,i)=>d.classList.toggle('on',i===bnIdx%ub.length));
- bnTimer=setInterval(()=>{if(document.hidden)return;bnIdx++;tr.style.transition='transform .6s ease';tr.style.transform=`translateX(-${bnIdx*100}%)`;dots();
-  if(bnIdx===ub.length){setTimeout(()=>{tr.style.transition='none';bnIdx=0;tr.style.transform='translateX(0)';dots()},650)}},3000);
+ const dots=()=>{};
+ const sl=()=>tr.children;bnTimer=setInterval(()=>{if(document.hidden)return;const prev=sl()[bnIdx];bnIdx++;const cur=sl()[bnIdx];[...sl()].forEach(x=>x.classList.remove('zin','zout'));if(prev)prev.classList.add('zout');if(cur)cur.classList.add('zin');void tr.offsetWidth;tr.style.transition='transform 1s cubic-bezier(.65,0,.35,1)';void tr.offsetWidth;tr.style.transform=`translateX(-${bnIdx*100}%)`;dots();
+  if(bnIdx===ub.length){setTimeout(()=>{tr.style.transition='none';[...sl()].forEach(x=>x.classList.remove('zin','zout'));bnIdx=0;tr.style.transform='translateX(0)';void tr.offsetWidth;dots()},1050)}},3000);
 }
 document.addEventListener('click',e=>{const a=e.target.closest('#openCart2,#openTrack2');if(!a)return;e.preventDefault();const t=a.id==='openCart2'?$('openCart'):$('openTrack');if(t)t.click()});
 function bannerEditor(){
