@@ -398,13 +398,35 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .hbanner{position:relative;overflow:hidden;border-radius:20px;aspect-ratio:16/7;margin-bottom:14px;border:1px solid rgba(212,175,55,.35);background:#0f0c07;box-shadow:0 14px 34px rgba(0,0,0,.4)}
 .hbanner[hidden],.hero-actions[hidden]{display:none}
 .hb-track{display:flex;height:100%;transition:transform .6s ease;will-change:transform}
-.hb-track img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;display:block}
-.hb-dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px}
+.hb-s{flex:0 0 100%;height:100%;overflow:hidden}
+.hb-s img{transition:none}
+.hb-s.zin img{animation:hbin 1.6s ease-out both}
+.hb-s.zout img{animation:hbout 1s ease-in both}
+@keyframes hbin{from{transform:scale(1.18)}to{transform:scale(1)}}
+@keyframes hbout{from{transform:scale(1)}to{transform:scale(.9)}}
+.hb-track img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.hb-dots{display:none;position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px}
 .hb-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5)}
 .hb-dots i.on{background:#d4af37}
 .hero-actions{margin:0 0 18px;display:flex;gap:8px;flex-wrap:wrap}
 .bn-slot{display:flex;gap:10px;align-items:center;margin:8px 0;padding:8px;border:1px solid var(--line,#444);border-radius:12px;flex-wrap:wrap}
 .bn-slot img{width:128px;aspect-ratio:16/7;object-fit:cover;border-radius:8px;background:#222}
+.attrbox{display:block!important;flex-direction:column!important;margin-top:12px;padding:12px;border:1px solid rgba(212,175,55,.45);border-radius:14px;background:rgba(255,255,255,.55)}
+.attr-toggle{box-shadow:none!important;display:flex!important;width:100%;justify-content:space-between;align-items:center;background:transparent!important;color:inherit!important;border:0;padding:2px 0;font-weight:800;font-size:15px;cursor:pointer}
+.attr-tabs{display:flex!important;flex-direction:row!important;gap:6px;margin:10px 0 8px;overflow-x:auto}
+.attr-tab{flex:1 0 auto;white-space:nowrap;padding:8px 12px;border-radius:999px;background:#fff!important;color:#6e500a!important;border:1px solid rgba(212,175,55,.6);font-size:13px}
+.attr-tab.on{background:linear-gradient(135deg,#b8902a,#8a6a14)!important;color:#fff!important}
+.attr-ed{margin:8px 0;padding:10px;border:1px solid rgba(212,175,55,.45);border-radius:12px}
+.attr-chk{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:6px}.attr-chk label{display:flex;gap:6px;align-items:center;font-weight:600}.attr-chk input{width:auto}
+.attr-ed-row{display:grid;gap:6px;margin:8px 0;padding:8px;border:1px dashed rgba(212,175,55,.5);border-radius:10px}
+.attr-ed-img{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.attr-ed-img img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+.attr-tabs.sub{margin:0 0 6px}.attr-tab.sm{padding:5px 10px;font-size:12px}
+.attr-sub.hidden{display:none!important}
+.attr-pane.hidden,.attr-body.hidden{display:none!important}
+.attr-item{display:block!important;width:100%;padding:10px 0;border-top:1px dashed rgba(212,175,55,.45)}.attr-item:first-of-type{border-top:0;padding-top:0}
+.attr-lbl{font-size:12px;color:#8a6d1a;text-transform:uppercase;letter-spacing:.06em}
+.attr-name{font-weight:700}.attr-desc{margin-top:2px;white-space:pre-line}
+.attr-img{display:block!important;max-width:100%;width:100%;height:auto;border-radius:12px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -465,6 +487,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
  <div class="field"><label>Kategori *</label><input id="pCategory" required placeholder="Underground / Heritage"></div>
  <div class="field"><label>Harga (Rp) *</label><input id="pPrice" type="number" min="0" required value="135000"></div>
  <div class="field"><label>Jenis / model *</label><input id="pType" required placeholder="Boxy Fit"></div>
+ <div class="field full"><label>Deskripsi kaos (pilih dari Pengaturan → Atribut kaos)</label><div id="pAttrsBox"></div></div>
  <div class="field full"><label>Deskripsi</label><textarea id="pDesc" placeholder="Bahan, sablon, detail produk"></textarea></div>
  <div class="field full"><label>Foto produk (minimal 1, maksimal 5; boleh pilih beberapa sekaligus)</label><input id="pImage" type="file" accept="image/*" multiple><div id="pImageList" class="pimglist"></div><div id="pImageStatus" class="muted"></div></div>
  <div class="field full"><label>Atau tambah lewat URL gambar (opsional, dihitung dalam batas 5)</label><input id="pImageUrl" type="url" placeholder="https://..."></div>
