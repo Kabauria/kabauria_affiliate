@@ -54,7 +54,7 @@ async function loadAll(){
  const q=[sb.from('products').select('*, product_variants(*)').order('created_at',{ascending:false}),sb.rpc('get_payment_info')];
  if(session.admin){q.push(sb.from('settings').select('*').eq('id',1).single(),sb.from('affiliates').select('*').order('created_at',{ascending:false}),sb.from('orders').select('*, order_items(*)').order('created_at',{ascending:false}),sb.from('commissions').select('*').order('created_at',{ascending:false}),sb.from('payouts').select('*').order('created_at',{ascending:false}),sb.from('audit_log').select('*').order('created_at',{ascending:false}).limit(100))}
  else if(session.aff){q.push(sb.from('affiliates').select('*').eq('id',session.aff),sb.from('affiliate_orders').select('*').order('created_at',{ascending:false}),sb.from('commissions').select('*').order('created_at',{ascending:false}),sb.from('payouts').select('*').order('created_at',{ascending:false}))}
- const assetQ=(session.admin||session.aff)?sb.from('product_assets').select('*').order('sort_order',{ascending:true}):Promise.resolve({data:[]});
+ const assetQ=(session.admin||session.aff)?sb.from('product_assets').select('*').order('sort_order',{ascending:true}):sb.from('product_assets').select('*').eq('kind','original').order('sort_order',{ascending:true});
  const banQ=sb.rpc('get_banners');const agQ=sb.from('attr_groups').select('*');const atQ=sb.from('product_attrs').select('*').order('sort_order',{ascending:true}).order('created_at',{ascending:true});
  const revQ=sb.from('reviews').select('*').order('created_at',{ascending:false}).limit(200);
  const r=await Promise.all(q);const bad=r.find(x=>x.error);if(bad)throw bad.error;
@@ -636,8 +636,9 @@ function attrsAdmin(){
 }
 function attrsBoxHtml(p){
  const A=p.attrs||{};const groups=ATTR_KINDS.map(([k,l])=>({k,l,items:(Array.isArray(A[k])?A[k]:[]).map(attrOf).filter(x=>x&&x.name)})).filter(g=>g.items.length);
+ const photos=assetsOf(p.id,'original').map(x=>x.url).filter(Boolean);if(photos.length)groups.push({k:'asli',l:'Foto asli',items:[],photos});
  if(!groups.length)return '';
- const pane=(g,gi)=>`<div class="attr-pane${gi?' hidden':''}" data-attrpane="${gi}">${g.items.length>1?`<div class="attr-tabs sub">${g.items.map((x,i)=>`<button type="button" class="attr-tab sm${i?'':' on'}" data-attrsub="${gi}:${i}">${esc(x.name)}</button>`).join('')}</div>`:''}${g.items.map((x,i)=>`<div class="attr-sub${i?' hidden':''}" data-attrsubpane="${gi}:${i}"><div class="attr-name">${esc(x.name)}</div>${x.description?`<div class="attr-desc">${esc(x.description)}</div>`:''}${x.image_url?`<img class="attr-img" src="${esc(x.image_url)}" alt="${esc(x.name)}" loading="lazy">`:''}</div>`).join('')}</div>`;
+ const pane=(g,gi)=>`<div class="attr-pane${gi?' hidden':''}" data-attrpane="${gi}">${g.photos?g.photos.map(u=>`<img class="attr-img" src="${esc(u)}" alt="Foto asli" loading="lazy" decoding="async">`).join(''):''}${g.items.length>1?`<div class="attr-tabs sub">${g.items.map((x,i)=>`<button type="button" class="attr-tab sm${i?'':' on'}" data-attrsub="${gi}:${i}">${esc(x.name)}</button>`).join('')}</div>`:''}${g.items.map((x,i)=>`<div class="attr-sub${i?' hidden':''}" data-attrsubpane="${gi}:${i}"><div class="attr-name">${esc(x.name)}</div>${x.description?`<div class="attr-desc">${esc(x.description)}</div>`:''}${x.image_url?`<img class="attr-img" src="${esc(x.image_url)}" alt="${esc(x.name)}" loading="lazy">`:''}</div>`).join('')}</div>`;
  return `<div class="attrbox" id="attrBoxEl"><button type="button" class="attr-toggle" data-attrtoggle aria-expanded="false"><span>Deskripsi kaos</span><span class="attr-arrow">▾</span></button><div class="attr-body hidden"><div class="attr-tabs">${groups.map((g,i)=>`<button type="button" class="attr-tab${i?'':' on'}" data-attrtab="${i}">${g.l}</button>`).join('')}</div>${groups.map(pane).join('')}</div></div>`;
 }
 document.addEventListener('click',e=>{
