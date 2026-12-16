@@ -503,7 +503,7 @@ function renderSalesLinkAdmin(root){const url=baseUrl()+'?sales=admin',list=db.o
 /* --- Pengaturan --- */
 function renderSettingsAdmin(root){root.innerHTML=`<h3>Pengaturan komisi dan program</h3><div class="form-grid"><div class="field"><label>Komisi default</label><select id="sMode"><option value="fixed">Nominal tetap per pcs (Rp)</option><option value="percent">Persentase harga produk (%)</option></select></div><div class="field"><label>Nilai default</label><input id="sValue" type="number" min="0"></div><div class="field"><label>Masa aktif affiliate (bulan)</label><input type="number" value="6" readonly><div class="muted">Ditetapkan 6 bulan.</div></div><div class="field full"><label>Catatan aturan atribusi</label><input value="Sesi browser saja; tidak berlaku lintas sesi" readonly></div><div class="field full"><button id="saveSettings">Simpan pengaturan</button> <span id="settingsStatus" class="status"></span></div></div><div class="notice" style="margin-top:16px">Komisi per affiliate diatur lewat menu Affiliate → Atur komisi. Urutan prioritas: komisi khusus affiliate → komisi produk → default. Perubahan tidak mengubah komisi pesanan lama.</div>
  <div class="panel" style="margin-top:16px"><h3>Atribut kaos (maks. 3, diketik manual)</h3><div class="muted">Maksimal 3 atribut, semua diketik manual dan opsional: ketik nama atributnya, lalu pilihannya (nama, deskripsi, gambar). Saat tambah/edit produk, admin memilih satu pilihan per atribut. Tampil di jendela Pesan produk.</div><div id="attrBox"></div></div>
- <div class="panel" style="margin-top:16px"><h3>Gambar banner beranda</h3><div class="muted">Hingga 5 gambar landscape (tersusun melengkung setengah lingkaran, berputar pelan dari atas ke bawah. Setiap gambar otomatis dipotong rasio sekitar 14:9 dari titik tengah (800x520); gambar di tengah berhenti 3 detik dengan zoom in/out). Berputar pelan dari atas ke bawah. Jika kosong, tampil kotak Selamat Datang.</div><div id="bnEditor"></div><span id="bnStatus" class="status"></span></div>
+ <div class="panel" style="margin-top:16px"><h3>Gambar banner beranda</h3><div class="muted">Hingga 5 gambar landscape (tersusun melengkung setengah lingkaran, berputar pelan dari atas ke bawah. Setiap gambar otomatis dipotong rasio 5:3 dari titik tengah (800x480); gambar di tengah berhenti 3 detik dengan zoom in/out). Berputar pelan dari atas ke bawah. Jika kosong, tampil kotak Selamat Datang.</div><div id="bnEditor"></div><span id="bnStatus" class="status"></span></div>
  <div class="panel" style="margin-top:16px"><h3>Thumbnail katalog (50%)</h3><div class="muted">Otomatis: foto produk/varian/banner dibuatkan versi kecil 50% untuk tampilan depan. Foto asli tetap dipakai saat diperbesar. <span id="shrinkSt" class="status"></span></div></div>
  <div class="panel" style="margin-top:16px"><h3>Ganti password admin</h3><div class="form-grid"><div class="field"><label>Password baru (min. 8 karakter)</label><input id="sNewPass" type="password" autocomplete="new-password"></div></div><button id="sPassBtn" style="margin-top:10px">Ganti password</button> <span id="sPassSt" class="status"></span></div>
  <div class="panel" style="margin-top:16px"><h3>Riwayat pembayaran komisi</h3>${db.payouts.length?`<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Affiliate</th><th>Komisi bruto</th><th>Koreksi</th><th>Ditransfer</th><th>Metode</th><th>Catatan</th></tr></thead><tbody>${db.payouts.map(p=>`<tr><td>${new Date(p.date).toLocaleString('id-ID')}</td><td>${esc(getAffiliate(p.affiliateId)?.name||'Affiliate diarsipkan')}</td><td>${money(p.amount)}</td><td>${money(p.correctionDeducted)}</td><td>${money(p.netAmount)}</td><td>${esc(p.method)}</td><td>${esc(p.note||'-')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada catatan pembayaran komisi.</div>'}</div>`;
@@ -548,30 +548,34 @@ function renderBanner(){
  if(!ub.length){bnToken++;clearInterval(bnTimer);bnTimer=null;bnSig='';box.hidden=true;act.hidden=true;return}
  box.hidden=false;act.hidden=true;
  if(sig===bnSig&&bnTimer)return;bnSig=sig;bnTimer=1;const my=++bnToken;
- box.style.aspectRatio='5/4';$('hbDots').innerHTML='';
- const tr=$('hbTrack'),n=ub.length,half=Math.floor(n/2),maxD=n-1-half,minD=-half,TH=38;
+ box.style.aspectRatio='4/5';$('hbDots').innerHTML='';
+ const tr=$('hbTrack'),n=ub.length,TH=30,DWELL=3000,MOVE=2600;
  tr.style.cssText='position:absolute;inset:0;display:block;transform:none;transition:none;height:auto';
  tr.innerHTML='<div class="hb-disc"></div><div class="hb-brand">KABAURIA<small>KAOS TAMBANG</small></div>'+ub.map(u=>`<div class="hb-w"><img src="${esc(u)}" alt="Banner KABAURIA" draggable="false" decoding="async"></div>`).join('');
- const items=[...tr.querySelectorAll('.hb-w')];
- let d=items.map((_,i)=>{let v=-i;if(v<minD)v+=n;return v});
- const vis=x=>(x<minD||x>maxD)?0:(x===0?1:(Math.abs(x)===1?.92:.78));
- const layout=()=>{const W=box.clientWidth,H=box.clientHeight;if(!W)return;const w=W*.42,h=W*.25,Rx=W*.6,Ry=H*.52,cx=W*.05,cy=H/2;
-  items.forEach((el,i)=>{const ph=d[i]*TH*Math.PI/180,x=cx+Rx*Math.cos(ph)-w/2,y=cy+Ry*Math.sin(ph)-h/2,sc=d[i]===0?1:.8,tilt=d[i]*TH*.2;el.style.width=w+'px';el.style.height=h+'px';el.style.transform=`translate(${x}px,${y}px) rotate(${tilt}deg) scale(${sc})`;if(!el.dataset.hold)el.style.opacity=vis(d[i]);el.style.zIndex=d[i]===0?3:2});
-  const disc=tr.querySelector('.hb-disc');if(disc){const r=Math.min(H*.62,W*.42);disc.style.width=disc.style.height=(r*2)+'px';disc.style.left=(cx+Rx*.18-r)+'px';disc.style.top=(cy-r)+'px'}};
- if(bnRO)bnRO.disconnect();try{bnRO=new ResizeObserver(layout);bnRO.observe(box)}catch(_){}
- items.forEach(el=>{el.style.transition='none'});layout();
- requestAnimationFrame(()=>requestAnimationFrame(()=>{layout();items.forEach(el=>{void el.offsetWidth;el.style.transition='transform 1.9s cubic-bezier(.37,0,.63,1),opacity .9s ease'})}));
- const sleep=ms=>new Promise(r=>setTimeout(r,ms));
- const zoom=()=>{const i=d.indexOf(0);if(i<0)return;try{items[i].firstChild.animate([{transform:'scale(1)'},{transform:'scale(1.1)'},{transform:'scale(1)'}],{duration:3000,easing:'cubic-bezier(.37,0,.63,1)'})}catch(_){}};
- (async()=>{await sleep(400);
-  while(my===bnToken){zoom();await sleep(3000);if(my!==bnToken)return;
-   if(n<2)continue;
-   while(document.hidden&&my===bnToken)await sleep(500);
-   const wi=d.indexOf(maxD),el=items[wi];
-   d=d.map((v,i)=>v+1);layout();
-   await sleep(850);if(my!==bnToken)return;
-   const tt=el.style.transition;el.style.transition='none';d[wi]=minD-1;layout();void el.offsetWidth;el.style.transition=tt;d[wi]=minD;layout();
-   await sleep(1100)}})();
+ const items=[...tr.querySelectorAll('.hb-w')],imgs=items.map(x=>x.firstChild),disc=tr.querySelector('.hb-disc');
+ items.forEach(el=>{el.style.transition='none'});
+ const half=Math.floor(n/2),lo=-half-.5,hi=n-1-half+.5;
+ const wrap=x=>((x-lo)%n+n)%n+lo;
+ const ease=u=>u*u*u*(u*(u*6-15)+10);
+ let t=0,phase='dwell',el0=performance.now(),last=el0,W=0,H=0;
+ const measure=()=>{W=box.clientWidth;H=box.clientHeight};
+ const draw=(zoomU)=>{if(!W)return;const w=W*.5,h=W*.3,Rx=W*.62,Ry=W*.55,cx=W*.05,cy=H/2;
+  items.forEach((el,i)=>{const d=wrap(t-i),ad=Math.abs(d),ph=d*TH*Math.PI/180;
+   const x=cx+Rx*Math.cos(ph)-w/2,y=cy+Ry*Math.sin(ph)-h/2,sc=1-.2*Math.min(ad,1),tilt=d*TH*.2;
+   const edge=Math.max(0,Math.min(1,Math.min(d-lo,hi-d)/.5)),base=ad<1?1-.08*ad:.92-.07*Math.min(ad-1,1.5);
+   el.style.width=w+'px';el.style.height=h+'px';el.style.transform=`translate(${x}px,${y}px) rotate(${tilt}deg) scale(${sc})`;el.style.opacity=(edge*base).toFixed(3);el.style.zIndex=ad<.5?3:2;
+   imgs[i].style.transform=ad<.5&&zoomU!=null?`scale(${(1+.1*Math.sin(Math.PI*zoomU)).toFixed(4)})`:'scale(1)'});
+  const r=Math.min(H*.5,W*.46);disc.style.width=disc.style.height=(r*2)+'px';disc.style.left=(cx+Rx*.12-r)+'px';disc.style.top=(cy-r)+'px'};
+ measure();if(bnRO)bnRO.disconnect();try{bnRO=new ResizeObserver(()=>{measure();draw(0)});bnRO.observe(box)}catch(_){}
+ draw(0);
+ let ps=0,t0=0;
+ const frame=now=>{if(my!==bnToken)return;const dt=Math.min(now-last,100);last=now;el0+=dt;measure();
+  if(n<2){draw((el0%DWELL)/DWELL);requestAnimationFrame(frame);return}
+  if(phase==='dwell'){const u=Math.min(1,(el0-ps)/DWELL);draw(u);if(u>=1){phase='move';ps=el0;t0=t}}
+  else{const u=Math.min(1,(el0-ps)/MOVE);t=t0+ease(u);draw(null);if(u>=1){t=Math.round(t);phase='dwell';ps=el0}}
+  requestAnimationFrame(frame)};
+ ps=el0;
+ requestAnimationFrame(frame);
 }
 document.addEventListener('click',e=>{const a=e.target.closest('#openCart2,#openTrack2');if(!a)return;e.preventDefault();const t=a.id==='openCart2'?$('openCart'):$('openTrack');if(t)t.click()});
 function bannerEditor(){
@@ -583,7 +587,7 @@ function bannerEditor(){
   try{const d=await bannerCrop(f.files[0]);const url=await uploadImage(d,'banners');const old=list[i];const nl=list.slice();nl[i]=url;list=nl.filter(Boolean);if(await save('Gambar '+(i+1)+' disimpan.')){if(old){const p=assetPathOf(old);if(p)try{await sb.storage.from('media').remove([p])}catch(_){}}}draw()}catch(err){st.style.color='var(--red)';st.textContent=err.message||'Gagal unggah'}};
  box.onclick=async e=>{const b=e.target.closest('[data-bndel]');if(!b)return;const i=+b.dataset.bndel,old=list[i];list.splice(i,1);if(await save('Gambar dihapus.')){const p=assetPathOf(old);if(p)try{await sb.storage.from('media').remove([p])}catch(_){}}draw()};
 }
-function bannerCrop(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const W=800,H=520,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingQuality='high';const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);res(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(file)})}
+function bannerCrop(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const W=800,H=480,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingQuality='high';const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);res(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(file)})}
 
 const THUMB_RX=/\/storage\/v1\/object\/public\/media\/.+\.(jpe?g|png|webp|gif)(\?|$)/i;
 const thumbUrl=u=>THUMB_RX.test(u||'')?u.replace(/\.(jpe?g|png|webp|gif)(\?|$)/i,'_s.jpg$2'):(u||'');
