@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#faf7f0">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
 <title>KABAURIA Kaos Tambang</title>
 <style>
 :root{--ink:#171717;--muted:#6b7280;--line:#e5e7eb;--paper:#fff;--soft:#f5f5f4;--accent:#171717;--green:#167647;--red:#b42318;--amber:#8a5a00;--blue:#2457a7}
@@ -431,6 +431,13 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 #heroActions{display:none!important}
 .attr-photos{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px}
 .attr-ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:zoom-in;border:1px solid rgba(212,175,55,.5);background:#eee}
+/* Font seragam: Inter */
+:root{--serif:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;--sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+html,body,button,input,select,textarea,h1,h2,h3,h4,h5,p,span,div,a,label,td,th,b,strong{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif!important}
+.price,.oprice,.stat .value,.commission-box .big,.hero h1,.brand,.panel h2,.panel h3,.modal-head h2,.pbody h3{letter-spacing:0;font-variant-numeric:lining-nums}
+/* Judul 1 & 2: Inter SemiBold; deskripsi: Roboto */
+h1,h2,.brand,.hero h1,.panel h2,.modal-head h2{font-family:'Inter',system-ui,sans-serif!important;font-weight:600!important}
+p,.muted,.attr-desc,.vhint,.hint,.sub,.rb p,.hero p,.panel-head p,.footnote,small{font-family:'Roboto',system-ui,-apple-system,'Segoe UI',Arial,sans-serif!important;font-weight:400}
 </style>
 </head>
 <body>
