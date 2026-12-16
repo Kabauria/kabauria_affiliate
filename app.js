@@ -548,8 +548,8 @@ function renderBanner(){
  if(!ub.length){bnToken++;clearInterval(bnTimer);bnTimer=null;bnSig='';box.hidden=true;act.hidden=true;return}
  box.hidden=false;act.hidden=true;
  if(sig===bnSig&&bnTimer)return;bnSig=sig;bnTimer=1;const my=++bnToken;
- box.style.aspectRatio='4/5';$('hbDots').innerHTML='';
- const tr=$('hbTrack'),n=ub.length,TH=30,DWELL=3000,MOVE=2600;
+ box.style.aspectRatio='5/4';$('hbDots').innerHTML='';
+ const tr=$('hbTrack'),n=ub.length,TH=32,DWELL=3000,MOVE=3200;
  tr.style.cssText='position:absolute;inset:0;display:block;transform:none;transition:none;height:auto';
  tr.innerHTML='<div class="hb-disc"></div><div class="hb-brand">KABAURIA<small>KAOS TAMBANG</small></div>'+ub.map(u=>`<div class="hb-w"><img src="${esc(u)}" alt="Banner KABAURIA" draggable="false" decoding="async"></div>`).join('');
  const items=[...tr.querySelectorAll('.hb-w')],imgs=items.map(x=>x.firstChild),disc=tr.querySelector('.hb-disc');
@@ -558,18 +558,19 @@ function renderBanner(){
  const wrap=x=>((x-lo)%n+n)%n+lo;
  const ease=u=>u*u*u*(u*(u*6-15)+10);
  let t=0,phase='dwell',el0=performance.now(),last=el0,W=0,H=0;
- const measure=()=>{W=box.clientWidth;H=box.clientHeight};
- const draw=(zoomU)=>{if(!W)return;const w=W*.5,h=W*.3,Rx=W*.62,Ry=W*.55,cx=W*.05,cy=H/2;
-  items.forEach((el,i)=>{const d=wrap(t-i),ad=Math.abs(d),ph=d*TH*Math.PI/180;
-   const x=cx+Rx*Math.cos(ph)-w/2,y=cy+Ry*Math.sin(ph)-h/2,sc=1-.2*Math.min(ad,1),tilt=d*TH*.2;
-   const edge=Math.max(0,Math.min(1,Math.min(d-lo,hi-d)/.5)),base=ad<1?1-.08*ad:.92-.07*Math.min(ad-1,1.5);
-   el.style.width=w+'px';el.style.height=h+'px';el.style.transform=`translate(${x}px,${y}px) rotate(${tilt}deg) scale(${sc})`;el.style.opacity=(edge*base).toFixed(3);el.style.zIndex=ad<.5?3:2;
-   imgs[i].style.transform=ad<.5&&zoomU!=null?`scale(${(1+.1*Math.sin(Math.PI*zoomU)).toFixed(4)})`:'scale(1)'});
-  const r=Math.min(H*.5,W*.46);disc.style.width=disc.style.height=(r*2)+'px';disc.style.left=(cx+Rx*.12-r)+'px';disc.style.top=(cy-r)+'px'};
+ const measure=()=>{W=box.clientWidth;H=box.clientHeight;sized=false};
+ let sized=false;
+ const size=()=>{const w=W*.5,h=W*.3;items.forEach(el=>{el.style.width=w+'px';el.style.height=h+'px';el.style.left='0px';el.style.top='0px';el.style.willChange='transform,opacity'});const r=Math.min(H*.5,W*.46);disc.style.width=disc.style.height=(r*2)+'px';disc.style.left=(W*.03+W*.6*.12-r)+'px';disc.style.top=(H/2-r)+'px';sized=true};
+ const draw=(zoomU)=>{if(!W)return;if(!sized)size();const w=W*.5,h=W*.3,Rx=W*.6,Ry=W*.31,cx=W*.03,cy=H/2;
+  for(let i=0;i<items.length;i++){const el=items[i],d=wrap(t-i),ad=Math.abs(d),ph=d*TH*Math.PI/180;
+   const x=cx+Rx*Math.cos(ph)-w/2,y=cy+Ry*Math.sin(ph)-h/2,sc=1-.28*Math.min(ad,1)-.1*Math.max(0,Math.min(ad-1,1)),tilt=d*TH*.2;
+   const edge=Math.max(0,Math.min(1,Math.min(d-lo,hi-d)/.5)),base=ad<1?1-.1*ad:.9-.1*Math.min(ad-1,1.5);
+   el.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${tilt.toFixed(2)}deg) scale(${sc.toFixed(4)})`;el.style.opacity=(edge*base).toFixed(3);el.style.zIndex=ad<.5?3:2;
+   imgs[i].style.transform=ad<.5&&zoomU!=null?`scale(${(1+.1*Math.sin(Math.PI*zoomU)).toFixed(4)})`:'scale(1)'}};
  measure();if(bnRO)bnRO.disconnect();try{bnRO=new ResizeObserver(()=>{measure();draw(0)});bnRO.observe(box)}catch(_){}
  draw(0);
  let ps=0,t0=0;
- const frame=now=>{if(my!==bnToken)return;const dt=Math.min(now-last,100);last=now;el0+=dt;measure();
+ const frame=now=>{if(my!==bnToken)return;const dt=Math.min(now-last,100);last=now;el0+=dt;
   if(n<2){draw((el0%DWELL)/DWELL);requestAnimationFrame(frame);return}
   if(phase==='dwell'){const u=Math.min(1,(el0-ps)/DWELL);draw(u);if(u>=1){phase='move';ps=el0;t0=t}}
   else{const u=Math.min(1,(el0-ps)/MOVE);t=t0+ease(u);draw(null);if(u>=1){t=Math.round(t);phase='dwell';ps=el0}}
