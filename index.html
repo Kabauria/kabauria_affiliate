@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#faf7f0">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&family=Poppins:wght@500;600;700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
 <title>KABAURIA Kaos Tambang</title>
 <style>
 :root{--ink:#171717;--muted:#6b7280;--line:#e5e7eb;--paper:#fff;--soft:#f5f5f4;--accent:#171717;--green:#167647;--red:#b42318;--amber:#8a5a00;--blue:#2457a7}
@@ -447,6 +447,52 @@ p,.muted,.attr-desc,.vhint,.hint,.sub,.rb p,.hero p,.panel-head p,.footnote,smal
 .hb-disc{background:radial-gradient(circle at 55% 50%,#fffdf6 0%,#fbf3d9 62%,#f4e2a8 100%)!important;border:1px solid rgba(184,144,42,.45)!important}
 .hb-w{border:2px solid #fff!important;box-shadow:0 6px 14px rgba(110,80,10,.25)!important;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .hb-brand{color:#6e500a!important}
+/* ===== Tipografi V3.6: ukuran & jenis huruf ===== */
+:root{--f-ui:'Inter',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;--f-head:'Poppins','Inter',system-ui,sans-serif;--f-strong:'Montserrat','Inter',system-ui,sans-serif;--f-body:'Roboto','Inter',system-ui,sans-serif}
+html,body{font-family:var(--f-body)!important;font-size:14.5px;line-height:1.55}
+/* Inter: menu, label, badge, caption, isian */
+.tabs button,#mainTabs button,#adminTabs button,.vtabs button,.omode button,label,.field label,.badge,.stock-badge,.tbadge,.attr-tab,.attr-lbl,input,select,textarea,.pgal-count,.muted.cap,th{font-family:var(--f-ui)!important}
+/* Roboto: isi & deskripsi */
+body,p,.muted,small,.attr-desc,td,.hint,.vhint,.sub{font-family:var(--f-body)!important}
+/* Poppins: judul H1-H3 */
+h1,h2,h3,.hero h1,.panel h2,.panel h3,.modal-head h2,.brand{font-family:var(--f-head)!important;font-weight:600!important;letter-spacing:0}
+/* Montserrat: judul produk, harga, tombol */
+.pbody h3,#orderProductSummary h3,.attr-name,.price,.oprice,button,.cartbar,.close{font-family:var(--f-strong)!important}
+.pbody h3,#orderProductSummary h3{font-weight:600!important}
+button{font-weight:600}
+/* Ukuran - mobile */
+.tabs button,#mainTabs button,#adminTabs button{font-size:13px!important}
+h1,.hero h1{font-size:clamp(32px,9vw,40px)!important}
+.panel h2,.modal-head h2{font-size:clamp(26px,7vw,30px)!important;line-height:1.2}
+.panel h3,.panel-head h3,h3{font-size:clamp(20px,5.6vw,24px)!important}
+.pbody h3,#orderProductSummary h3{font-size:16px!important;line-height:1.25;-webkit-line-clamp:3!important}
+.brand{font-size:clamp(16px,4.6vw,20px)!important}
+body,p,td,.attr-desc{font-size:14.5px}
+.muted,small,.hint,.vhint{font-size:12.5px!important}
+.caption,.attr-lbl,.hb-brand small,.pgal-count{font-size:11.5px!important}
+button,.close{font-size:14px!important}
+.badge,.stock-badge,.tbadge,label,.field label,.attr-tab{font-size:11.5px!important}
+.pbody .price,.price{font-size:17px!important}
+@media(min-width:769px){
+ html,body{font-size:16px}
+ .tabs button,#mainTabs button,#adminTabs button{font-size:15px!important}
+ h1,.hero h1{font-size:clamp(48px,4.2vw,64px)!important}
+ .panel h2,.modal-head h2{font-size:clamp(32px,2.8vw,40px)!important}
+ .panel h3,.panel-head h3,h3{font-size:clamp(24px,2vw,28px)!important}
+ .pbody h3,#orderProductSummary h3{font-size:clamp(18px,1.5vw,22px)!important}
+ .brand{font-size:clamp(20px,1.8vw,26px)!important}
+ body,p,td,.attr-desc{font-size:16px}
+ .muted,small,.hint,.vhint{font-size:13.5px!important}
+ .caption,.attr-lbl,.hb-brand small,.pgal-count{font-size:12px!important}
+ button,.close{font-size:15px!important}
+ .badge,.stock-badge,.tbadge,label,.field label,.attr-tab{font-size:12.5px!important}
+ .pbody .price,.price{font-size:20px!important}
+}
+@media(max-width:768px){.pbody button{font-size:14px!important;white-space:normal;line-height:1.2;padding:8px 4px!important}}
+@media(min-width:769px){.pbody button{font-size:15px!important}}
+/* Semua frame bersudut runcing (kecuali titik/lingkaran dekoratif) */
+*,*::before,*::after{border-radius:0!important}
+.hb-disc,.hb-dots i,.pgal-dots button,.pgal-dots span,.tbadge{border-radius:50%!important}
 </style>
 </head>
 <body>
