@@ -546,7 +546,7 @@ function renderBanner(){
  const ub=(db.banners||[]).filter(Boolean),box=$('heroBanner'),act=$('heroActions');if(!box)return;
  const sig=ub.join('|');
  if(!ub.length){bnToken++;clearInterval(bnTimer);bnTimer=null;bnSig='';box.hidden=true;act.hidden=true;return}
- box.hidden=false;act.hidden=true;let ab=$('hbAdminBtn');if(!ab){ab=document.createElement('button');ab.id='hbAdminBtn';ab.type='button';ab.textContent='＋ Tambah / ganti gambar banner';ab.onclick=()=>{setView('admin');setAdminView('settings');setTimeout(()=>{const e=$('bnEditor');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},300)};box.appendChild(ab)}ab.hidden=!session.admin;
+ box.hidden=false;act.hidden=true;
  if(sig===bnSig&&bnTimer)return;bnSig=sig;bnTimer=1;const my=++bnToken;
  box.style.aspectRatio='7/5';$('hbDots').innerHTML='';
  const tr=$('hbTrack'),n=ub.length,TH=38,DWELL=3000,MOVE=3200;
