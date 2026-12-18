@@ -546,10 +546,10 @@ function renderBanner(){
  const ub=(db.banners||[]).filter(Boolean),box=$('heroBanner'),act=$('heroActions');if(!box)return;
  const sig=ub.join('|');
  if(!ub.length){bnToken++;clearInterval(bnTimer);bnTimer=null;bnSig='';box.hidden=true;act.hidden=true;return}
- box.hidden=false;act.hidden=true;
+ box.hidden=false;act.hidden=true;let ab=$('hbAdminBtn');if(!ab){ab=document.createElement('button');ab.id='hbAdminBtn';ab.type='button';ab.textContent='＋ Tambah / ganti gambar banner';ab.onclick=()=>{setView('admin');setAdminView('settings');setTimeout(()=>{const e=$('bnEditor');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},300)};box.appendChild(ab)}ab.hidden=!session.admin;
  if(sig===bnSig&&bnTimer)return;bnSig=sig;bnTimer=1;const my=++bnToken;
- box.style.aspectRatio='5/4';$('hbDots').innerHTML='';
- const tr=$('hbTrack'),n=ub.length,TH=32,DWELL=3000,MOVE=3200;
+ box.style.aspectRatio='7/5';$('hbDots').innerHTML='';
+ const tr=$('hbTrack'),n=ub.length,TH=38,DWELL=3000,MOVE=3200;
  tr.style.cssText='position:absolute;inset:0;display:block;transform:none;transition:none;height:auto';
  tr.innerHTML='<div class="hb-disc"></div><div class="hb-brand">KABAURIA<small>KAOS TAMBANG</small></div>'+ub.map(u=>`<div class="hb-w"><img src="${esc(u)}" alt="Banner KABAURIA" draggable="false" decoding="async"></div>`).join('');
  const items=[...tr.querySelectorAll('.hb-w')],imgs=items.map(x=>x.firstChild),disc=tr.querySelector('.hb-disc');
@@ -560,11 +560,11 @@ function renderBanner(){
  let t=0,phase='dwell',el0=performance.now(),last=el0,W=0,H=0;
  const measure=()=>{W=box.clientWidth;H=box.clientHeight;sized=false};
  let sized=false;
- const size=()=>{const w=W*.5,h=W*.3;items.forEach(el=>{el.style.width=w+'px';el.style.height=h+'px';el.style.left='0px';el.style.top='0px';el.style.willChange='transform,opacity'});const r=Math.min(H*.5,W*.46);disc.style.width=disc.style.height=(r*2)+'px';disc.style.left=(W*.03+W*.6*.12-r)+'px';disc.style.top=(H/2-r)+'px';sized=true};
- const draw=(zoomU)=>{if(!W)return;if(!sized)size();const w=W*.5,h=W*.3,Rx=W*.6,Ry=W*.31,cx=W*.03,cy=H/2;
+ const size=()=>{const w=W*.85,h=W*.51;items.forEach(el=>{el.style.width=w+'px';el.style.height=h+'px';el.style.left='0px';el.style.top='0px';el.style.willChange='transform,opacity'});const r=Math.min(H*.5,W*.46);disc.style.width=disc.style.height=(r*2)+'px';disc.style.left=(W*.5-r)+'px';disc.style.top=(H/2-r)+'px';sized=true};
+ const draw=(zoomU)=>{if(!W)return;if(!sized)size();const w=W*.85,h=W*.51,Rx=W*.6,Ry=W*.38,cx=W*-.04,cy=H/2;
   for(let i=0;i<items.length;i++){const el=items[i],d=wrap(t-i),ad=Math.abs(d),ph=d*TH*Math.PI/180;
-   const x=cx+Rx*Math.cos(ph)-w/2,y=cy+Ry*Math.sin(ph)-h/2,sc=1-.28*Math.min(ad,1)-.1*Math.max(0,Math.min(ad-1,1)),tilt=d*TH*.2;
-   const edge=Math.max(0,Math.min(1,Math.min(d-lo,hi-d)/.5)),base=ad<1?1-.1*ad:.9-.1*Math.min(ad-1,1.5);
+   const x=cx+Rx*Math.cos(ph)-w/2,y=cy+Ry*Math.sin(ph)-h/2,sc=1-.5*Math.min(ad,1)-.08*Math.max(0,Math.min(ad-1,1)),tilt=d*TH*.2;
+   const edge=Math.max(0,Math.min(1,Math.min(d-lo,hi-d)/.5)),base=ad<=1?1-.1*ad:Math.max(0,.9*(2-ad));
    el.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${tilt.toFixed(2)}deg) scale(${sc.toFixed(4)})`;el.style.opacity=(edge*base).toFixed(3);el.style.zIndex=ad<.5?3:2;
    imgs[i].style.transform=ad<.5&&zoomU!=null?`scale(${(1+.1*Math.sin(Math.PI*zoomU)).toFixed(4)})`:'scale(1)'}};
  measure();if(bnRO)bnRO.disconnect();try{bnRO=new ResizeObserver(()=>{measure();draw(0)});bnRO.observe(box)}catch(_){}
