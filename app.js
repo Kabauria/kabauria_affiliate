@@ -148,7 +148,7 @@ document.querySelectorAll('#mainTabs button').forEach(b=>b.addEventListener('cli
    tanpa parameter              -> semua tab */
 const QS=new URLSearchParams(location.search);
 const MODE=(QS.get('ref')||QS.get('sales')==='admin')?'catalog':(QS.get('page')==='affiliate'?'affiliate':(QS.get('page')==='admin'?'admin':'all'));
-function applyMode(){if(MODE==='all')return;$('mainTabs').classList.add('hidden');setView(MODE)}
+function applyMode(){if(MODE==='all')return;$('mainTabs').classList.add('hidden');document.body.classList.add('notabs');setView(MODE)}
 const affLoginLink=()=>baseUrl()+'?page=affiliate';
 
 /* ---------- Katalog & pemesanan ---------- */
