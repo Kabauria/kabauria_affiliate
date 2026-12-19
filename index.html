@@ -533,6 +533,7 @@ body.notabs .cartbar{bottom:12px!important}
   <div class="panel-head"><div><h2>Katalog Produk</h2><div class="muted">Pilih variasi produk lalu lanjutkan pemesanan.</div></div><span id="catalogCount" class="badge">0 produk</span></div>
   <div class="toolbar"><input id="search" placeholder="Cari produk..."><select id="catFilter"><option value="">Semua kategori</option></select><select id="sort"><option value="new">Terbaru</option><option value="low">Harga terendah</option><option value="high">Harga tertinggi</option></select></div>
   <div id="catalogGrid" class="grid"></div><div id="catalogEmpty" class="empty hidden">Belum ada produk. Admin dapat menambahkan produk melalui dashboard admin.</div>
+  <div id="soonBox" class="hidden" style="margin-top:28px"><div class="panel-head"><div><h2>Coming Soon</h2><div class="muted">Produk yang akan datang. Stok terbatas!! Amankan stok anda sekarang</div></div></div><div id="soonGrid" class="grid"></div></div>
  <div class="join-aff" id="joinAff"><div><b>Mau cuan tanpa stok barang? Jadi affiliate KABAURIA!</b><p>Syarat: beli minimal 1 pcs. Setiap penjualan lewat link kamu untung <b>Rp10.000/pcs</b>, tanpa modal stok.</p><div class="join-flow"><span>1. Posting</span><i>→</i><span>2. Beli</span><i>→</i><span>3. Cuan</span></div></div><a id="joinAffWa" class="join-btn" href="#" target="_blank" rel="noopener">Daftar jadi affiliate via WhatsApp</a></div>
  <div id="reviewsBox"></div>
  </div>
@@ -573,6 +574,7 @@ body.notabs .cartbar{bottom:12px!important}
  <div class="field"><label>Kategori *</label><input id="pCategory" required placeholder="Underground / Heritage"></div>
  <div class="field"><label>Harga (Rp) *</label><input id="pPrice" type="number" min="0" required value="135000"></div>
  <div class="field"><label>Jenis / model *</label><input id="pType" required placeholder="Boxy Fit"></div>
+ <div class="field full"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pSoon" style="width:auto"> Tampilkan sebagai "Produk coming soon" (tombol jadi "Amankan stokmu")</label></div>
  <div class="field full"><label>Deskripsi kaos (pilih dari Pengaturan → Atribut kaos)</label><div id="pAttrsBox"></div></div>
  <div class="field full"><label>Foto produk (minimal 1, maksimal 5; boleh pilih beberapa sekaligus)</label><input id="pImage" type="file" accept="image/*" multiple><div id="pImageList" class="pimglist"></div><div id="pImageStatus" class="muted"></div></div>
  <div class="field full"><label>Atau tambah lewat URL gambar (opsional, dihitung dalam batas 5)</label><input id="pImageUrl" type="url" placeholder="https://..."></div>
