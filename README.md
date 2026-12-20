@@ -1,4 +1,4 @@
-# KABAURIA Kaos Tambang – Katalog & Portal Affiliate (V3.6)
+# KABAURIA Kaos Tambang – Katalog & Portal Affiliate (V3.8)
 
 Situs statis (GitHub Pages) untuk toko kaos tambang KABAURIA, Timika. Backend memakai **Supabase** (Auth, Postgres + RLS, Storage). Tidak ada server sendiri.
 
@@ -69,6 +69,10 @@ Urutan SQL jika memperbarui dari database lama (lewati yang sudah pernah dijalan
 | 9 | `update_reviews.sql` | Ulasan pelanggan |
 | 10 | `update_banners.sql` | Banner beranda (maks. 5 gambar) |
 | 11 | `update_attrs.sql` | Atribut kaos (V3.6) |
+| 12 | `update_comingsoon.sql` | Kolom coming soon (V3.7, lalu diganti jenis penjualan) |
+| 13 | `update_terjual.sql` | Jumlah terjual manual (V3.7) |
+| 14 | `update_assets_rpc.sql` | Simpan stok gambar lewat fungsi admin (V3.7) |
+| 15 | `update_saletype.sql` | Jenis penjualan Ready/Pre Order/Coming Soon (V3.8) |
 
 `update_order_status.sql` sudah digantikan oleh `update_order_ready.sql`. Setelah menjalankan SQL, bila muncul pesan *"Could not find the function ..."*, jalankan `notify pgrst, 'reload schema';` lalu muat ulang situs.
 
@@ -164,7 +168,7 @@ Tujuannya admin tidak mengetik deskripsi berulang di tiap produk.
 
 - Pengaturan → Gambar banner beranda: unggah hingga 5 gambar.
 - Setiap gambar otomatis dipotong rasio **16:7** dari titik tengah, diperkecil ke 800×350.
-- Bergeser ke kiri tiap 3 detik dengan animasi halus dan efek zoom. Jika belum ada banner, kotak "Selamat Datang" lama ditampilkan.
+- Gambar tengah berhenti 11 detik (tanpa zoom), lalu berputar pelan. Foto otomatis dipotong rasio 5:3 (1200×720 piksel). Jika belum ada banner, kotak "Selamat Datang" lama ditampilkan.
 
 ## 12. Gambar dan kecepatan
 
@@ -204,3 +208,5 @@ Untuk memulai pesanan dari 0 (stok tidak diubah): jalankan `supabase/reset_order
 - **V3.4**: konfirmasi WhatsApp (nomor pesanan + nama), ajakan affiliate, lokasi dan kontak di footer, tema emas.
 - **V3.5**: stok gambar affiliate, foto persegi, kartu bisa ditekan, Cek pesanan, Total pesanan, COD, status pesanan oleh admin, affiliate hanya memantau, ulasan, banner beranda, thumbnail otomatis.
 - **V3.6**: atribut kaos (maks. 3, diketik manual di Pengaturan, dipilih di produk).
+- **V3.7**: coming soon, jumlah terjual manual, loader animasi, banner 7:5 (1200×720, jeda 11 detik tanpa zoom).
+- **V3.8**: tab Ready Stok / Pre Order / Coming Soon di link pelanggan (jenis penjualan per produk), foto kelompok untuk semua sub varian di form produk.
