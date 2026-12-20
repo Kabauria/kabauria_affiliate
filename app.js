@@ -160,7 +160,7 @@ function renderCatalog(){
  let list=db.products.filter(p=>!p.comingSoon&&(!cat||p.category===cat)&&[p.name,p.category,p.type].join(' ').toLowerCase().includes(term));
  if(sort==='low')list.sort((a,b)=>a.price-b.price);else if(sort==='high')list.sort((a,b)=>b.price-a.price);else list.sort((a,b)=>b.createdAt-a.createdAt);
  $('catalogCount').textContent=list.length+' produk';$('catalogEmpty').classList.toggle('hidden',list.length>0);
- $('catalogEmpty').textContent=!sb?'Belum tersambung ke Supabase.':loading?'Memuat katalog...':'Belum ada produk. Admin dapat menambahkan produk melalui dashboard admin.';
+ $('catalogEmpty')[loading&&sb?'innerHTML':'textContent']=!sb?'Belum tersambung ke Supabase.':loading?'<div class="kb-loader"><div class="kb-blobs"><i></i><i></i><i></i><i></i></div><div class="kb-ltxt">Sedang memuat...</div></div>':'Belum ada produk. Admin dapat menambahkan produk melalui dashboard admin.';
  const cardHtml=(p,soon)=>`<article class="product${soon?' soon':''}${stock(p)<=0?' sold':''}" data-buycard="${p.id}" ${stock(p)>0?'tabindex="0" role="button"':''}><div class="photo" id="ph_${p.id}">${productImg(p)?`<img src="${esc(thumbUrl(productImg(p)))}" data-full="${esc(productImg(p))}" onerror="var d=this.dataset;if(!d.t){d.t=1;this.src=this.src.replace('_s.jpg','_t.jpg')}else if(d.full&&this.src!==d.full){this.src=d.full}" alt="${esc(p.name)}" loading="lazy" decoding="async">`:'<div class="no-photo">Foto produk</div>'}<span class="stock-badge">${stock(p)>0?(soon?'Pre Order':'Stok tersedia'):'Stok habis'}</span></div><div class="pbody"><div class="muted">${esc(p.category)}</div><h3>${esc(p.name)}</h3><div class="price">${money(p.price)}</div><div class="muted">${esc(p.type||'')}</div>${p.soldCount>0?`<div class="sold-n">${p.soldCount} terjual</div>`:''}<input type="hidden" class="catalog-variant" data-product="${p.id}" value="${Math.max(0,p.variants.findIndex(v=>v.stock>0))}"><button type="button" ${stock(p)<=0?'disabled':''}>${soon?'Amankan stokmu':'Pesan produk'}</button></div></article>`;
  $('catalogGrid').innerHTML=list.map(p=>cardHtml(p,false)).join('');
  const soonL=db.products.filter(p=>p.comingSoon).sort((a,b)=>b.createdAt-a.createdAt);$('soonBox').classList.toggle('hidden',!soonL.length);$('soonGrid').innerHTML=soonL.map(p=>cardHtml(p,true)).join('');
@@ -548,7 +548,7 @@ let bnTimer=null,bnIdx=0,bnSig='';
 let bnToken=0,bnRO=null;
 function renderBanner(){
  const ub=(db.banners||[]).filter(Boolean),box=$('heroBanner'),act=$('heroActions');if(!box)return;
- const sig=ub.join('|');
+ const sig=ub.join('|');{const bl=$('bannerLoad');if(bl)bl.hidden=!loading||!sb}
  if(!ub.length){bnToken++;clearInterval(bnTimer);bnTimer=null;bnSig='';box.hidden=true;act.hidden=true;return}
  box.hidden=false;act.hidden=true;
  if(sig===bnSig&&bnTimer)return;bnSig=sig;bnTimer=1;const my=++bnToken;

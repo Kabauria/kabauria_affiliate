@@ -517,6 +517,19 @@ body.notabs .cartbar{bottom:12px!important}
 .product.soon .stock-badge{background:#1c4d38!important;color:#fff!important;border-color:#1c4d38!important}
 .sold-n{font-size:11px;color:#8a7a4a;margin-top:2px}
 @media(max-width:768px){.sold-n{font-size:9px}}
+/* ===== loader gooey ===== */
+.kb-loader{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px 0}
+.kb-blobs{position:relative;width:160px;height:46px;filter:url(#kbGoo)}
+.kb-blobs i{position:absolute;top:11px;width:24px;height:24px;background:#a8820f;border-radius:50%!important;animation:kbm 1.9s ease-in-out infinite}
+.kb-blobs i:nth-child(1){left:8px;--mx:34px}
+.kb-blobs i:nth-child(2){left:50px;--mx:-34px}
+.kb-blobs i:nth-child(3){left:92px;--mx:34px;animation-delay:.25s}
+.kb-blobs i:nth-child(4){left:134px;--mx:-34px;animation-delay:.25s}
+@keyframes kbm{0%,100%{transform:translateX(0) scale(1)}45%,55%{transform:translateX(var(--mx)) scale(1.15)}}
+.kb-ltxt{font-size:13px;letter-spacing:.08em;color:#7a5d0c;font-weight:600;animation:kbt 1.6s ease-in-out infinite}
+@keyframes kbt{50%{opacity:.45}}
+.bnload{width:100%;max-width:640px;margin:0 auto 14px;aspect-ratio:7/5;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#fffdf6,#f4e6bd);border:1px solid #d3bd7c}
+.bnload[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -524,6 +537,8 @@ body.notabs .cartbar{bottom:12px!important}
 <header><div class="head"><div><div class="brand">KABAURIA Kaos Tambang</div><div class="tagline">AFFILIATE PROGRAM</div></div><div class="head-right"></div></div></header>
 <main>
 <div id="setupNotice"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="kbGoo"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter></defs></svg>
+<section id="bannerLoad" class="bnload"><div class="kb-loader"><div class="kb-blobs"><i></i><i></i><i></i><i></i></div><div class="kb-ltxt">Sedang memuat...</div></div></section>
 <section id="heroBanner" class="hbanner" hidden><div class="hb-track" id="hbTrack"></div><div class="hb-dots" id="hbDots"></div></section>
 <div id="heroActions" class="hero-actions" hidden><button type="button" id="openCart2" class="secondary">🧾 Total pesanan<span class="tbadge" id="cartBadge2"></span></button> <button type="button" id="openTrack2" class="secondary">🔎 Cek status pesanan</button></div>
 <section class="hero" id="heroText"><div><p style="margin:0;font-size:16px;line-height:1.55">Selamat datang di <b>KABAURIA Kaos Tambang</b>! Hadir untuk para pekerja tambang, keluarga, dan pecinta dunia pertambangan di seluruh Indonesia, dengan desain yang terinspirasi dari semangat dan kebanggaan sebagai MINER.</p><div style="margin-top:14px"><button type="button" id="openCart" class="secondary">🧾 Total pesanan<span class="tbadge" id="cartBadge"></span></button> <button type="button" id="openTrack" class="secondary">🔎 Cek status pesanan</button></div></div></section>
