@@ -509,6 +509,17 @@ body{padding-bottom:68px!important}
  .pbody .price,.price{font-size:12px!important}
  .pbody button{font-size:11px!important;padding:6px 2px!important}
 }
+#mainTabs,#custTabs{position:fixed!important;left:0;right:0;bottom:0;margin:0!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;gap:6px!important;z-index:18;background:rgba(255,253,248,.97);border-top:1px solid #d3bd7c;box-shadow:0 -6px 18px rgba(60,40,0,.15);overflow:visible!important;display:flex!important;flex-wrap:nowrap!important}
+#custTabs[hidden]{display:none!important}
+#custTabs button{flex:1 1 0;min-width:0;padding:11px 4px!important;font-size:13px!important;text-align:center}
+.preinfo{background:#eef6f1;border:1px solid #1c4d38;padding:14px 16px;margin:0 0 16px;color:#16382a;font-size:14px;line-height:1.5}
+.preinfo b{display:block;margin-bottom:6px;letter-spacing:.05em}.preinfo ol{margin:0;padding-left:20px}
+.product.pre .pbody button{background:linear-gradient(135deg,#2f7a5a,#1c4d38)!important;border-color:#1c4d38!important;color:#fff!important}
+.product.pre .stock-badge{background:#1c4d38!important;color:#fff!important;border-color:#1c4d38!important}
+.product.soon .pbody button{background:linear-gradient(135deg,#5b6b8c,#2f3b57)!important;border-color:#2f3b57!important;color:#fff!important}
+.product.soon .stock-badge{background:#2f3b57!important;color:#fff!important;border-color:#2f3b57!important}
+body.ctab-pre #paneReady,body.ctab-pre #soonBox,body.ctab-pre #joinAff,body.ctab-pre #reviewsBox,body.ctab-soon #paneReady,body.ctab-soon #preBox,body.ctab-soon #joinAff,body.ctab-soon #reviewsBox,body.ctab-ready #preBox,body.ctab-ready #soonBox{display:none!important}
+body.ctab-pre #preBox,body.ctab-soon #soonBox{margin-top:0!important}
 #mainTabs.hidden{display:none!important}
 body.notabs{padding-bottom:0!important}
 body.notabs .cartbar{bottom:12px!important}
@@ -543,6 +554,7 @@ body.notabs .cartbar{bottom:12px!important}
 <section id="heroBanner" class="hbanner" hidden><div class="hb-track" id="hbTrack"></div><div class="hb-dots" id="hbDots"></div></section>
 <div id="heroActions" class="hero-actions" hidden><button type="button" id="openCart2" class="secondary">🧾 Total pesanan<span class="tbadge" id="cartBadge2"></span></button> <button type="button" id="openTrack2" class="secondary">🔎 Cek status pesanan</button></div>
 <section class="hero" id="heroText"><div><p style="margin:0;font-size:16px;line-height:1.55">Selamat datang di <b>KABAURIA Kaos Tambang</b>! Hadir untuk para pekerja tambang, keluarga, dan pecinta dunia pertambangan di seluruh Indonesia, dengan desain yang terinspirasi dari semangat dan kebanggaan sebagai MINER.</p><div style="margin-top:14px"><button type="button" id="openCart" class="secondary">🧾 Total pesanan<span class="tbadge" id="cartBadge"></span></button> <button type="button" id="openTrack" class="secondary">🔎 Cek status pesanan</button></div></div></section>
+<div class="tabs" id="custTabs" hidden><button type="button" data-ctab="ready" class="active">Ready Stok</button><button type="button" data-ctab="pre">Pre Order</button><button type="button" data-ctab="soon">Coming Soon</button></div>
 <div class="tabs" id="mainTabs">
  <button class="active" data-view="catalog">Katalog pelanggan</button>
  <button data-view="affiliate">Dashboard affiliate</button>
@@ -550,10 +562,11 @@ body.notabs .cartbar{bottom:12px!important}
 </div>
 <section id="view-catalog">
  <div class="panel">
-  <div class="panel-head"><div><h2>Katalog Produk</h2><div class="muted">Pilih variasi produk lalu lanjutkan pemesanan.</div></div><span id="catalogCount" class="badge">0 produk</span></div>
+  <div id="paneReady"><div class="panel-head"><div><h2>Katalog Produk</h2><div class="muted">Pilih variasi produk lalu lanjutkan pemesanan.</div></div><span id="catalogCount" class="badge">0 produk</span></div>
   <div class="toolbar"><input id="search" placeholder="Cari produk..."><select id="catFilter"><option value="">Semua kategori</option></select><select id="sort"><option value="new">Terbaru</option><option value="low">Harga terendah</option><option value="high">Harga tertinggi</option></select></div>
-  <div id="catalogGrid" class="grid"></div><div id="catalogEmpty" class="empty hidden">Belum ada produk. Admin dapat menambahkan produk melalui dashboard admin.</div>
-  <div id="soonBox" class="hidden" style="margin-top:28px"><div class="panel-head"><div><h2>Coming Soon</h2><div class="muted">Produk yang akan datang. Stok terbatas!! Amankan stok anda sekarang</div></div></div><div id="soonGrid" class="grid"></div></div>
+  <div id="catalogGrid" class="grid"></div><div id="catalogEmpty" class="empty hidden">Belum ada produk. Admin dapat menambahkan produk melalui dashboard admin.</div></div>
+  <div id="preBox" style="margin-top:28px"><div class="panel-head"><div><h2>Pre Order</h2></div></div><div class="preinfo"><b>INFORMASI PRE-ORDER</b><ol><li>Produk dalam katalog ini masih Pre Order (Belum ready).</li><li>Pesanan akan diproses setelah pembayaran awal (DP: Rp 50rb)</li><li>Estimasi waktu pengerjaan adalah 15–20 harian.</li></ol></div><div id="preGrid" class="grid"></div></div>
+  <div id="soonBox" style="margin-top:28px"><div class="panel-head"><div><h2>Coming Soon</h2><div class="muted">Produk yang akan datang. Stok terbatas!! Amankan stok anda sekarang</div></div></div><div id="soonGrid" class="grid"></div></div>
  <div class="join-aff" id="joinAff"><div><b>Mau cuan tanpa stok barang? Jadi affiliate KABAURIA!</b><p>Syarat: beli minimal 1 pcs. Setiap penjualan lewat link kamu untung <b>Rp10.000/pcs</b>, tanpa modal stok.</p><div class="join-flow"><span>1. Posting</span><i>→</i><span>2. Beli</span><i>→</i><span>3. Cuan</span></div></div><a id="joinAffWa" class="join-btn" href="#" target="_blank" rel="noopener">Daftar jadi affiliate via WhatsApp</a></div>
  <div id="reviewsBox"></div>
  </div>
@@ -595,7 +608,7 @@ body.notabs .cartbar{bottom:12px!important}
  <div class="field"><label>Harga (Rp) *</label><input id="pPrice" type="number" min="0" required value="135000"></div>
  <div class="field"><label>Jenis / model *</label><input id="pType" required placeholder="Boxy Fit"></div>
  <div class="field"><label>Terjual (diisi manual, tampil "N terjual" di katalog; 0 = tidak tampil)</label><input id="pSold" type="number" min="0" step="1" value="0"></div>
- <div class="field full"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pSoon" style="width:auto"> Tampilkan sebagai "Produk coming soon" (tombol jadi "Amankan stokmu")</label></div>
+ <div class="field full"><label>Jenis penjualan</label><select id="pSale"><option value="ready">Ready Stok</option><option value="pre">Pre Order</option><option value="soon">Coming Soon</option></select></div>
  <div class="field full"><label>Deskripsi kaos (pilih dari Pengaturan → Atribut kaos)</label><div id="pAttrsBox"></div></div>
  <div class="field full"><label>Foto produk (minimal 1, maksimal 5; boleh pilih beberapa sekaligus)</label><input id="pImage" type="file" accept="image/*" multiple><div id="pImageList" class="pimglist"></div><div id="pImageStatus" class="muted"></div></div>
  <div class="field full"><label>Atau tambah lewat URL gambar (opsional, dihitung dalam batas 5)</label><input id="pImageUrl" type="url" placeholder="https://..."></div>
