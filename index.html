@@ -520,16 +520,17 @@ body.notabs .cartbar{bottom:12px!important}
 /* ===== loader gooey ===== */
 .kb-loader{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px 0}
 .kb-blobs{position:relative;width:96px;height:28px;filter:url(#kbGoo)}
-.kb-blobs i{position:absolute;top:7px;width:14px;height:14px;background:#a8820f;border-radius:50%!important;animation:kbm 1.9s ease-in-out infinite}
+.kb-blobs i{position:absolute;top:7px;width:14px;height:14px;background:#a8820f;border-radius:50%!important;animation:kbm 1.6s ease-in-out infinite}
 .kb-blobs i:nth-child(1){left:5px;--mx:20px}
 .kb-blobs i:nth-child(2){left:30px;--mx:-20px}
-.kb-blobs i:nth-child(3){left:55px;--mx:20px;animation-delay:.25s}
-.kb-blobs i:nth-child(4){left:80px;--mx:-20px;animation-delay:.25s}
+.kb-blobs i:nth-child(3){left:55px;--mx:20px;animation-delay:.2s}
+.kb-blobs i:nth-child(4){left:80px;--mx:-20px;animation-delay:.2s}
 @keyframes kbm{0%,100%{transform:translateX(0) scale(1)}45%,55%{transform:translateX(var(--mx)) scale(1.15)}}
 .kb-ltxt{font-size:12px;letter-spacing:.08em;color:#7a5d0c;font-weight:600;animation:kbt 1.6s ease-in-out infinite}
 @keyframes kbt{50%{opacity:.45}}
 .bnload{width:100%;max-width:640px;margin:0 auto 14px;aspect-ratio:7/5;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#fffdf6,#f4e6bd);border:1px solid #d3bd7c}
 .bnload[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.kb-blobs i{animation:kbm 1.6s ease-in-out infinite!important}.kb-blobs i:nth-child(3),.kb-blobs i:nth-child(4){animation-delay:.2s!important}.kb-ltxt{animation:kbt 1.6s ease-in-out infinite!important}}
 </style>
 </head>
 <body>

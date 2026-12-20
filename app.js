@@ -70,7 +70,7 @@ async function loadAll(){
   db.affiliates=r[3].data.map(mapAff);db.orders=r[4].data.map(mapOrder);db.commissions=r[5].data.map(mapCom);db.payouts=r[6].data.map(mapPayout);db.audit=r[7].data.map(a=>({action:a.action,detail:a.detail,date:a.created_at}))}
  else if(session.aff){db.affiliates=r[2].data.map(mapAff);db.orders=r[3].data.map(mapAffOrder);db.commissions=r[4].data.map(mapCom);db.payouts=r[5].data.map(mapPayout)}
 }
-async function refresh(){const t0=Date.now();try{await loadAll();if(session.admin&&!window.__thumbDone){window.__thumbDone=1;setTimeout(()=>{try{autoThumbs()}catch(_){}},2500)}}catch(e){alert('Gagal memuat data: '+(e.message||e))}if(!window.__firstLoadDone){window.__firstLoadDone=1;const w=1200-(Date.now()-t0);if(w>0)await new Promise(r=>setTimeout(r,w))}loading=false;try{renderAll()}catch(e){showFatal('Gagal menampilkan halaman: '+(e.message||e));console.error(e)}}
+async function refresh(){const t0=Date.now();try{await loadAll();if(session.admin&&!window.__thumbDone){window.__thumbDone=1;setTimeout(()=>{try{autoThumbs()}catch(_){}},2500)}}catch(e){alert('Gagal memuat data: '+(e.message||e))}if(!window.__firstLoadDone){window.__firstLoadDone=1;const w=3500-(Date.now()-t0);if(w>0)await new Promise(r=>setTimeout(r,w))}loading=false;try{renderAll()}catch(e){showFatal('Gagal menampilkan halaman: '+(e.message||e));console.error(e)}}
 async function refreshRole(){
  session.admin=false;session.aff='';
  const {data}=await sb.auth.getSession();const user=data.session?.user;if(!user)return;
