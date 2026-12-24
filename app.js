@@ -148,7 +148,7 @@ document.querySelectorAll('#mainTabs button').forEach(b=>b.addEventListener('cli
    tanpa parameter              -> semua tab */
 const QS=new URLSearchParams(location.search);
 const MODE=(QS.get('ref')||QS.get('sales')==='admin')?'catalog':(QS.get('page')==='affiliate'?'affiliate':(QS.get('page')==='admin'?'admin':'all'));
-function setCTab(k){document.body.classList.remove('ctab-ready','ctab-pre','ctab-soon');document.body.classList.add('ctab-'+k);document.querySelectorAll('#custTabs button').forEach(b=>b.classList.toggle('active',b.dataset.ctab===k));window.scrollTo(0,0)}
+function setCTab(k){document.body.classList.remove('ctab-ready','ctab-pre','ctab-soon','ctab-join');document.body.classList.add('ctab-'+k);document.querySelectorAll('#custTabs button').forEach(b=>b.classList.toggle('active',b.dataset.ctab===k));window.scrollTo(0,0)}
 function applyMode(){if(MODE==='all')return;$('mainTabs').classList.add('hidden');if(MODE==='catalog'){$('custTabs').hidden=false;document.querySelectorAll('#custTabs button').forEach(b=>b.onclick=()=>setCTab(b.dataset.ctab));setCTab('ready')}else document.body.classList.add('notabs');setView(MODE)}
 const affLoginLink=()=>baseUrl()+'?page=affiliate';
 
