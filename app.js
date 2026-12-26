@@ -130,6 +130,9 @@ function orderThumb(o,size=48){const src=orderThumbUrl(o);return src?`<img data-
 function affBalance(id){const c=db.commissions.filter(x=>x.affiliateId===id);const ready=c.reduce((n,x)=>n+remainOf(x),0);const debt=c.filter(x=>x.status==='reversed').reduce((n,x)=>n+(Number(x.correctionOutstanding)||0),0);return{ready,debt,net:ready-debt,balance:Math.max(0,ready-debt),pending:c.filter(x=>x.status==='pending_review').reduce((n,x)=>n+x.amount,0),paid:db.payouts.filter(p=>p.affiliateId===id).reduce((n,p)=>n+p.netAmount,0)}}
 
 function renderAll(){renderCatalog();renderAffiliatePicker();renderAdmin()}
+/* animasi geser antar tab */
+let _swapBusy=false;
+async function swapTab(outEls,dir,fn,inEls){const A=l=>(l||[]).filter(Boolean);outEls=A(outEls);if(!dir||!outEls.length||!outEls[0].animate||_swapBusy){fn();return}_swapBusy=true;try{await Promise.all(outEls.map(e=>e.animate([{opacity:1,transform:'translateX(0)'},{opacity:0,transform:'translateX('+(-dir*36)+'px)'}],{duration:130,easing:'ease-in'}).finished));fn();const ins=A(typeof inEls==='function'?inEls():inEls||outEls);ins.forEach(e=>e.animate([{opacity:0,transform:'translateX('+(dir*36)+'px)'},{opacity:1,transform:'translateX(0)'}],{duration:230,easing:'ease-out'}))}catch(_){fn()}finally{_swapBusy=false}}
 function setView(view){activeView=view;try{updateCartUi()}catch(_){}document.querySelectorAll('#mainTabs button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));['catalog','affiliate','admin'].forEach(v=>$('view-'+v).classList.toggle('hidden',v!==view));if(view==='affiliate')renderAffiliateDashboard();if(view==='admin')renderAdmin()}
 /* Tombol kembali (HP): tutup jendela/tab teratas dulu, tidak langsung keluar dari situs */
 const uiStack=[];let histDepth=0,skipPop=0,syncT=0;
@@ -138,7 +141,7 @@ function uiPush(id){if(uiStack.indexOf(id)<0){uiStack.push(id);syncHistory()}}
 function uiDrop(id){const i=uiStack.indexOf(id);if(i>=0){uiStack.splice(i,1);syncHistory()}}
 window.addEventListener('popstate',()=>{if(skipPop>0){skipPop--;return}if(histDepth>0)histDepth--;const id=uiStack.pop();if(!id)return;if(id==='view'){setView('catalog')}else{const el=document.getElementById(id);if(el)el.classList.remove('show')}});
 document.querySelectorAll('.overlay').forEach(el=>new MutationObserver(()=>{el.classList.contains('show')?uiPush(el.id):uiDrop(el.id)}).observe(el,{attributes:true,attributeFilter:['class']}));
-document.querySelectorAll('#mainTabs button').forEach(b=>b.addEventListener('click',()=>{setView(b.dataset.view);b.dataset.view!=='catalog'?uiPush('view'):uiDrop('view')}));
+document.querySelectorAll('#mainTabs button').forEach(b=>b.addEventListener('click',()=>{const ord=['catalog','affiliate','admin'],to=b.dataset.view,from=activeView;if(to===from)return;const go=()=>{setView(to);to!=='catalog'?uiPush('view'):uiDrop('view')};swapTab([$('view-'+from)],Math.sign(ord.indexOf(to)-ord.indexOf(from)),go,()=>[$('view-'+to)])}));
 
 
 /* ---------- Mode tampilan berdasarkan link ----------
@@ -148,8 +151,8 @@ document.querySelectorAll('#mainTabs button').forEach(b=>b.addEventListener('cli
    tanpa parameter              -> semua tab */
 const QS=new URLSearchParams(location.search);
 const MODE=(QS.get('ref')||QS.get('sales')==='admin')?'catalog':(QS.get('page')==='affiliate'?'affiliate':(QS.get('page')==='admin'?'admin':'all'));
-function setCTab(k){document.body.classList.remove('ctab-ready','ctab-pre','ctab-soon','ctab-join');document.body.classList.add('ctab-'+k);document.querySelectorAll('#custTabs button').forEach(b=>b.classList.toggle('active',b.dataset.ctab===k));window.scrollTo(0,0)}
-function applyMode(){if(MODE==='all')return;$('mainTabs').classList.add('hidden');if(MODE==='catalog'){$('custTabs').hidden=false;document.querySelectorAll('#custTabs button').forEach(b=>b.onclick=()=>setCTab(b.dataset.ctab));setCTab('ready')}else document.body.classList.add('notabs');setView(MODE)}
+function setCTab(k,anim){const ord=['ready','pre','soon','join'],cur=(ord.find(x=>document.body.classList.contains('ctab-'+x))),dir=anim&&cur&&cur!==k?Math.sign(ord.indexOf(k)-ord.indexOf(cur)):0;if(dir){swapTab(['bannerLoad','heroBanner','heroText','view-catalog'].map($),dir,()=>setCTab(k,false));return}document.body.classList.remove('ctab-ready','ctab-pre','ctab-soon','ctab-join');document.body.classList.add('ctab-'+k);document.querySelectorAll('#custTabs button').forEach(b=>b.classList.toggle('active',b.dataset.ctab===k));window.scrollTo(0,0)}
+function applyMode(){if(MODE==='all')return;$('mainTabs').classList.add('hidden');if(MODE==='catalog'){$('custTabs').hidden=false;document.querySelectorAll('#custTabs button').forEach(b=>b.onclick=()=>setCTab(b.dataset.ctab,true));setCTab('ready')}else document.body.classList.add('notabs');setView(MODE)}
 const affLoginLink=()=>baseUrl()+'?page=affiliate';
 
 /* ---------- Katalog & pemesanan ---------- */
@@ -311,8 +314,8 @@ function renderAffiliateDashboard(){
 }
 
 /* ---------- Dashboard admin ---------- */
-function setAdminView(view){activeAdminView=view;document.querySelectorAll('#adminTabs button').forEach(b=>b.classList.toggle('active',b.dataset.adminview===view));renderAdmin()}
-document.querySelectorAll('#adminTabs button').forEach(b=>b.addEventListener('click',()=>setAdminView(b.dataset.adminview)));
+function setAdminView(view,anim){const bs=[...document.querySelectorAll('#adminTabs button')],dir=anim?Math.sign(bs.findIndex(b=>b.dataset.adminview===view)-bs.findIndex(b=>b.dataset.adminview===activeAdminView)):0,tb=$('adminTabs'),sib=()=>[...tb.parentElement.children].filter(e=>e!==tb&&!!(tb.compareDocumentPosition(e)&4)&&!e.classList.contains('panel-head'));if(dir){swapTab(sib(),dir,()=>setAdminView(view,false),sib);return}activeAdminView=view;document.querySelectorAll('#adminTabs button').forEach(b=>b.classList.toggle('active',b.dataset.adminview===view));renderAdmin()}
+document.querySelectorAll('#adminTabs button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.adminview!==activeAdminView)setAdminView(b.dataset.adminview,true)}));
 function renderAdmin(){const root=$('adminContent');{const rb=$('revBadge');if(rb){const n=session.admin?db.reviews.filter(r=>r.status!=='approved').length:0;rb.textContent=n||''}}$('adminTabs').classList.toggle('hidden',!session.admin);$('adminHead').innerHTML=session.admin?'<button class="secondary" id="admLogout">Keluar</button>':'';if(!session.admin){root.innerHTML=loginForm('admin');bindLogin('admin');return}$('admLogout').onclick=logout;const active=db.affiliates.filter(a=>activeStatus(a)==='active').length;const ready=db.commissions.reduce((n,c)=>n+remainOf(c),0);
  if(activeAdminView==='overview'){root.innerHTML=`<div class="stats"><div class="stat"><div class="label">Produk</div><div class="value">${db.products.length}</div></div><div class="stat"><div class="label">Affiliate aktif</div><div class="value">${active}</div><div class="sub">Masa aktif 6 bulan</div></div><div class="stat"><div class="label">Pesanan</div><div class="value">${db.orders.length}</div></div><div class="stat"><div class="label">Komisi siap dibayar</div><div class="value">${money(ready)}</div></div></div><div class="panel"><h3>Ringkasan alur kerja</h3><p class="muted">1. Kelola produk dan stok. 2. Tambah affiliate dan atur komisi. 3. Konfirmasi pembayaran pelanggan setelah memeriksa stok. 4. Tandai <b>Paket diterima</b> setelah pelanggan menerima barang; komisi affiliate baru masuk pada tahap ini. 5. Setujui komisi secara manual. 6. Transfer komisi dan catat pembayaran.</p><div class="notice">Jika pembayaran diterima tetapi stok tidak cukup, sistem menandai pesanan untuk penyelesaian admin. Lakukan refund bila diperlukan.</div></div><div class="panel"><h3>Aktivitas terbaru</h3>${db.audit.slice(0,8).map(l=>`<div class="affiliate-card"><div class="grow"><strong>${esc(l.action)}</strong><small>${esc(l.detail)} · ${new Date(l.date).toLocaleString('id-ID')}</small></div></div>`).join('')||'<div class="empty">Belum ada aktivitas.</div>'}</div>`}
  else if(activeAdminView==='products')renderProductsAdmin(root);
@@ -532,7 +535,7 @@ function refreshTabBadges(){document.querySelectorAll('#orderProductSummary [dat
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-vtab]');if(!t)return;const box=t.closest('#orderProductSummary');if(!box)return;box.querySelectorAll('[data-vtab]').forEach(b=>b.classList.toggle('on',b===t));box.querySelectorAll('[data-vp]').forEach(d=>d.classList.toggle('on',d.dataset.vp===t.dataset.vtab));try{t.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}catch(_){}});
 
 /* ---------- Referral & start ---------- */
-async function processReferralQuery(){const q=new URLSearchParams(location.search);const note=t=>{const n=document.createElement('div');n.className='notice';n.innerHTML=t;$('view-catalog').prepend(n)};
+async function processReferralQuery(){const q=new URLSearchParams(location.search);const note=t=>{const n=document.createElement('div');n.className='notice';n.innerHTML=t;document.querySelector('header').after(n)};
  if(q.get('sales')==='admin'){SS.setItem('kabauria_sales_admin','1');SS.removeItem('kabauria_referral_session');note('Anda berbelanja lewat <b>link penjualan admin</b> KABAURIA.');return}
  const ref=q.get('ref');if(!ref)return;const {data}=await sb.rpc('check_referral',{p_code:ref});
  if(data){SS.setItem('kabauria_referral_session',ref.trim().toUpperCase());SS.removeItem('kabauria_sales_admin');note('Referral aktif: <b>'+esc(ref.trim().toUpperCase())+'</b>. Berlaku pada sesi browser ini.')}}
