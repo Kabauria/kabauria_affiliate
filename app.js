@@ -78,6 +78,32 @@ async function refreshRole(){
  const [ad,af]=await Promise.all([sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle(),sb.from('affiliates').select('id').eq('user_id',user.id).maybeSingle()]);
  if(ad.data){session.admin=true;return}
  if(af.data)session.aff=af.data.id}
+
+/* Sinkronisasi role saat token diperbarui atau tab kembali aktif.
+   Callback auth ditunda agar tidak menjalankan query Supabase di dalam callback auth. */
+let roleSyncBusy=false;
+async function syncAuthRole(){
+ if(!sb||roleSyncBusy)return;
+ roleSyncBusy=true;
+ const wasAdmin=session.admin,wasAff=session.aff;
+ try{
+  const {error}=await sb.auth.getSession();
+  if(error)throw error;
+  await refreshRole();
+  if(wasAdmin!==session.admin||wasAff!==session.aff)await refresh();
+ }catch(e){console.warn('Sinkronisasi sesi admin gagal:',e)}
+ finally{roleSyncBusy=false}
+}
+if(sb){
+ sb.auth.onAuthStateChange((event)=>{
+  if(['TOKEN_REFRESHED','SIGNED_IN','SIGNED_OUT','USER_UPDATED'].includes(event)){
+   setTimeout(()=>{syncAuthRole()},0);
+  }
+ });
+ const syncWhenActive=()=>{if(document.visibilityState==='visible')syncAuthRole()};
+ document.addEventListener('visibilitychange',syncWhenActive);
+ window.addEventListener('focus',syncAuthRole);
+}
 const adminLog=(a,d)=>sb.rpc('admin_log',{p_action:a,p_detail:d});
 async function call(name,args){const {data,error}=await sb.rpc(name,args);if(error){alert(error.message);return{ok:false}}await refresh();return{ok:true,data}}
 async function uploadImage(dataUrl,folder){const blob=await (await fetch(dataUrl)).blob();const path=folder+'/'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8)+'.jpg';const {error}=await sb.storage.from('media').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000'});if(error)throw error;return sb.storage.from('media').getPublicUrl(path).data.publicUrl}
@@ -364,7 +390,7 @@ $('pImage').addEventListener('change',async e=>{const fl=[...(e.target.files||[]
 function compressImage(file,max=1600){return new Promise((resolve,reject)=>{const r=new FileReader();r.onerror=reject;r.onload=()=>{const im=new Image();im.onerror=reject;im.onload=()=>{const sc=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);const cx=c.getContext('2d');cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(im,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.88))};im.src=r.result};r.readAsDataURL(file)})}
 $('productForm').addEventListener('submit',async e=>{e.preventDefault();const st=$('productStatus');st.style.color='var(--red)';const name=$('pName').value.trim(),category=$('pCategory').value.trim(),price=Number($('pPrice').value),type=$('pType').value.trim();if(!name||!category||!type||price<0||!variantDraft.length){st.textContent='Lengkapi data produk dan minimal satu variasi.';return}const imgs0=productImages.slice();const imgUrl=$('pImageUrl').value.trim();if(imgUrl&&imgs0.length<MAX_IMG)imgs0.push(imgUrl);if(!imgs0.length){st.textContent='Unggah minimal 1 foto produk (maksimal '+MAX_IMG+').';return}for(const v of variantDraft){if(![v.type,v.color].some(x=>String(x||'').trim())){st.textContent='Isi minimal Varian 1 atau Varian 2 pada setiap variasi.';return}}
  const btn=$('productForm').querySelector('button[type=submit]');btn.disabled=true;st.style.color='var(--green)';st.textContent='Menyimpan...';
- try{const id=$('productId').value;const imgs=[];for(const s of imgs0)imgs.push(s.startsWith('data:')?await uploadWithThumb(s,'products'):s);
+ try{await syncAuthRole();if(!session.admin)throw new Error('Sesi admin tidak aktif atau kedaluwarsa. Silakan login kembali melalui Dashboard admin.');const id=$('productId').value;const imgs=[];for(const s of imgs0)imgs.push(s.startsWith('data:')?await uploadWithThumb(s,'products'):s);
   const attrsOut=await buildAttrs();const row={name,category,price,type,attrs:attrsOut,...((Number($('pSold').value)>0||(id&&getProduct(id)&&getProduct(id).soldCount))?{sold_count:Math.max(0,Math.floor(Number($('pSold').value)||0))}:{}),...(($('pSale').value!=='ready'||(id&&getProduct(id)&&getProduct(id).saleType!=='ready'))?{sale_type:$('pSale').value}:{}),image_url:imgs[0]||'',image_urls:imgs,commission_mode:$('pCommissionMode').value,commission_value:Math.max(0,Number($('pCommissionValue').value)||0)};let pid=id;
   if(id){const {error}=await sb.from('products').update(row).eq('id',id);if(error)throw error}else{const {data,error}=await sb.from('products').insert(row).select('id').single();if(error)throw error;pid=data.id}
   if(id){const keep=variantDraft.filter(v=>v.id).map(v=>v.id);const gone=(getProduct(id)?.variants||[]).map(v=>v.id).filter(x=>!keep.includes(x));if(gone.length){const {error}=await sb.from('product_variants').delete().in('id',gone);if(error)throw error}}
