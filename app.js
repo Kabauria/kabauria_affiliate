@@ -34,7 +34,7 @@ else if(CFG_KEY.length<20)cfgWhy='SUPABASE_ANON_KEY terlalu pendek / belum lengk
 else if(!window.supabase)cfgWhy='Library Supabase gagal dimuat (cek koneksi internet atau pemblokir iklan).';
 const cfgOk=!cfgWhy;
 let sb=null;
-if(cfgOk){try{sb=window.supabase.createClient(CFG_URL,CFG_KEY)}catch(e){cfgWhy='Gagal membuat sambungan: '+e.message}}
+if(cfgOk){try{sb=window.supabase.createClient(CFG_URL,CFG_KEY,{auth:{storage:window.localStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){cfgWhy='Gagal membuat sambungan: '+e.message}}
 
 /* ---------- State (cache dari Supabase) ---------- */
 let db={settings:{commissionMode:'fixed',commissionValue:10000,payments:{qris:{enabled:false,image:''},transfer:{enabled:false,bank:'',number:'',holder:''},cash:{enabled:true,note:''},cod:{enabled:false,note:''}}},products:[],assets:[],reviews:[],affiliates:[],orders:[],commissions:[],payouts:[],audit:[]};
@@ -72,12 +72,21 @@ async function loadAll(){
 }
 async function refresh(){const t0=Date.now();try{await loadAll();if(session.admin&&!window.__thumbDone){window.__thumbDone=1;setTimeout(()=>{try{autoThumbs()}catch(_){}},2500)}}catch(e){alert('Gagal memuat data: '+(e.message||e))}if(!window.__firstLoadDone){window.__firstLoadDone=1;const w=3500-(Date.now()-t0);if(w>0)await new Promise(r=>setTimeout(r,w))}loading=false;try{renderAll()}catch(e){showFatal('Gagal menampilkan halaman: '+(e.message||e));console.error(e)}}
 async function refreshRole(){
- session.admin=false;session.aff='';
- const {data}=await sb.auth.getSession();const user=data.session?.user;if(!user)return;
- /* dua pemeriksaan dijalankan bersamaan (hemat 1x tunggu jaringan) */
- const [ad,af]=await Promise.all([sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle(),sb.from('affiliates').select('id').eq('user_id',user.id).maybeSingle()]);
- if(ad.data){session.admin=true;return}
- if(af.data)session.aff=af.data.id}
+ const {data,error:sessionError}=await sb.auth.getSession();
+ if(sessionError)throw sessionError;
+ const user=data.session?.user;
+ if(!user){session.admin=false;session.aff='';return}
+ /* Jangan menghapus role lama sebelum pemeriksaan selesai. Gangguan jaringan sementara
+    tidak boleh membuat admin dianggap logout saat kembali dari tab/link lain. */
+ const [ad,af]=await Promise.all([
+  sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle(),
+  sb.from('affiliates').select('id').eq('user_id',user.id).maybeSingle()
+ ]);
+ if(ad.error)throw ad.error;
+ if(af.error)throw af.error;
+ session.admin=!!ad.data;
+ session.aff=ad.data?'':(af.data?.id||'');
+}
 
 /* Sinkronisasi role saat token diperbarui atau tab kembali aktif.
    Callback auth ditunda agar tidak menjalankan query Supabase di dalam callback auth. */
