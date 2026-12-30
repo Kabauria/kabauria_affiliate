@@ -34,7 +34,7 @@ else if(CFG_KEY.length<20)cfgWhy='SUPABASE_ANON_KEY terlalu pendek / belum lengk
 else if(!window.supabase)cfgWhy='Library Supabase gagal dimuat (cek koneksi internet atau pemblokir iklan).';
 const cfgOk=!cfgWhy;
 let sb=null;
-if(cfgOk){try{sb=window.supabase.createClient(CFG_URL,CFG_KEY,{auth:{storage:window.localStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){cfgWhy='Gagal membuat sambungan: '+e.message}}
+if(cfgOk){try{sb=window.supabase.createClient(CFG_URL,CFG_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){cfgWhy='Gagal membuat sambungan: '+e.message}}
 
 /* ---------- State (cache dari Supabase) ---------- */
 let db={settings:{commissionMode:'fixed',commissionValue:10000,payments:{qris:{enabled:false,image:''},transfer:{enabled:false,bank:'',number:'',holder:''},cash:{enabled:true,note:''},cod:{enabled:false,note:''}}},products:[],assets:[],reviews:[],affiliates:[],orders:[],commissions:[],payouts:[],audit:[]};
