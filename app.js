@@ -607,6 +607,11 @@ async function init(){
  try{await refreshRole()}catch(e){console.error(e)}
  await refresh();
  try{await processReferralQuery()}catch(e){console.error(e)}
+ /* Pulihkan subtab dari URL setelah role admin diketahui dan data selesai dimuat. */
+ if(session.admin){
+  const p=new URLSearchParams(location.search);
+  if(p.get('view')==='admin')syncAdminTabFromUrl();
+ }
 }
 init();
 (function(){const b=document.getElementById('openTrack');if(!b)return;b.onclick=()=>{try{const l=JSON.parse(localStorage.getItem('kabauria_last_order')||'null');if(l&&!document.getElementById('tNo').value){document.getElementById('tNo').value=l.no;document.getElementById('tPhone').value=l.phone}}catch(_){}document.getElementById('trackModal').classList.add('show')};document.getElementById('trackForm').addEventListener('submit',e=>{e.preventDefault();doTrack(document.getElementById('tNo').value,document.getElementById('tPhone').value)})})();
