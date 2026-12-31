@@ -349,8 +349,35 @@ function renderAffiliateDashboard(){
 }
 
 /* ---------- Dashboard admin ---------- */
-function setAdminView(view,anim){const bs=[...document.querySelectorAll('#adminTabs button')],dir=anim?Math.sign(bs.findIndex(b=>b.dataset.adminview===view)-bs.findIndex(b=>b.dataset.adminview===activeAdminView)):0,tb=$('adminTabs'),sib=()=>[...tb.parentElement.children].filter(e=>e!==tb&&!!(tb.compareDocumentPosition(e)&4)&&!e.classList.contains('panel-head'));if(dir){swapTab(sib(),dir,()=>setAdminView(view,false),sib);return}activeAdminView=view;document.querySelectorAll('#adminTabs button').forEach(b=>b.classList.toggle('active',b.dataset.adminview===view));renderAdmin()}
-document.querySelectorAll('#adminTabs button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.adminview!==activeAdminView)setAdminView(b.dataset.adminview,true)}));
+function setAdminView(view,anim,writeUrl=true){
+ const valid=['overview','products','affiliates','orders','commissions','payments','saleslink','settings','reviews'];
+ if(!valid.includes(view))view='overview';
+ const bs=[...document.querySelectorAll('#adminTabs button')];
+ const dir=anim?Math.sign(bs.findIndex(b=>b.dataset.adminview===view)-bs.findIndex(b=>b.dataset.adminview===activeAdminView)):0;
+ const tb=$('adminTabs');
+ const sib=()=>[...tb.parentElement.children].filter(e=>e!==tb&&!!(tb.compareDocumentPosition(e)&4)&&!e.classList.contains('panel-head'));
+ if(dir){swapTab(sib(),dir,()=>setAdminView(view,false,writeUrl),sib);return}
+ activeAdminView=view;
+ document.querySelectorAll('#adminTabs button').forEach(b=>b.classList.toggle('active',b.dataset.adminview===view));
+ if(writeUrl){const url=new URL(location.href);url.searchParams.set('view','admin');url.searchParams.set('tab',view);history.pushState({kabauriaView:'admin',kabauriaTab:view},'',url)}
+ renderAdmin();
+}
+document.querySelectorAll('#adminTabs button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.adminview!==activeAdminView)setAdminView(b.dataset.adminview,true,true)}));
+function syncAdminTabFromUrl(){
+ const params=new URLSearchParams(location.search);
+ if(params.get('view')!=='admin')return false;
+ const allowed=['overview','products','affiliates','orders','commissions','payments','saleslink','settings','reviews'];
+ activeView='admin';
+ document.querySelectorAll('#mainTabs button').forEach(b=>b.classList.toggle('active',b.dataset.view==='admin'));
+ ['catalog','affiliate','admin'].forEach(v=>$('view-'+v).classList.toggle('hidden',v!=='admin'));
+ setAdminView(allowed.includes(params.get('tab'))?params.get('tab'):'overview',false,false);
+ return true;
+}
+window.addEventListener('popstate',()=>{
+ if(syncAdminTabFromUrl())return;
+ const params=new URLSearchParams(location.search);
+ if(params.get('view')==='affiliate')setView('affiliate');else setView('catalog');
+});
 function renderAdmin(){const root=$('adminContent');{const rb=$('revBadge');if(rb){const n=session.admin?db.reviews.filter(r=>r.status!=='approved').length:0;rb.textContent=n||''}}$('adminTabs').classList.toggle('hidden',!session.admin);$('adminHead').innerHTML=session.admin?'<button class="secondary" id="admLogout">Keluar</button>':'';if(!session.admin){root.innerHTML=loginForm('admin');bindLogin('admin');return}$('admLogout').onclick=logout;const active=db.affiliates.filter(a=>activeStatus(a)==='active').length;const ready=db.commissions.reduce((n,c)=>n+remainOf(c),0);
  if(activeAdminView==='overview'){root.innerHTML=`<div class="stats"><div class="stat"><div class="label">Produk</div><div class="value">${db.products.length}</div></div><div class="stat"><div class="label">Affiliate aktif</div><div class="value">${active}</div><div class="sub">Masa aktif 6 bulan</div></div><div class="stat"><div class="label">Pesanan</div><div class="value">${db.orders.length}</div></div><div class="stat"><div class="label">Komisi siap dibayar</div><div class="value">${money(ready)}</div></div></div><div class="panel"><h3>Ringkasan alur kerja</h3><p class="muted">1. Kelola produk dan stok. 2. Tambah affiliate dan atur komisi. 3. Konfirmasi pembayaran pelanggan setelah memeriksa stok. 4. Tandai <b>Paket diterima</b> setelah pelanggan menerima barang; komisi affiliate baru masuk pada tahap ini. 5. Setujui komisi secara manual. 6. Transfer komisi dan catat pembayaran.</p><div class="notice">Jika pembayaran diterima tetapi stok tidak cukup, sistem menandai pesanan untuk penyelesaian admin. Lakukan refund bila diperlukan.</div></div><div class="panel"><h3>Aktivitas terbaru</h3>${db.audit.slice(0,8).map(l=>`<div class="affiliate-card"><div class="grow"><strong>${esc(l.action)}</strong><small>${esc(l.detail)} · ${new Date(l.date).toLocaleString('id-ID')}</small></div></div>`).join('')||'<div class="empty">Belum ada aktivitas.</div>'}</div>`}
  else if(activeAdminView==='products')renderProductsAdmin(root);
